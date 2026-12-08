@@ -6,12 +6,12 @@
 insert into roles (kod, ad, aciklama) values
   ('admin',     'Sistem Yöneticisi', 'Tam yetki'),
   ('yonetici',  'Yönetici',          'Tüm modülleri görür, onay verir'),
-  ('muhendis',  'Mühendis',          'Proje, BOM, doküman, puantaj'),
+  ('muhendis',  'Mühendis',          'Proje, BOM, doküman'),
   ('satinalma', 'Satın Alma',        'Talep, sipariş, tedarikçi, fiyat'),
   ('depo',      'Depo Sorumlusu',    'Stok, mal kabul, sevkiyat'),
-  ('saha',      'Saha / Teknisyen',  'İş emri, servis raporu, kendi puantajı'),
+  ('saha',      'Saha / Teknisyen',  'İş emri, servis raporu'),
   ('muhasebe',  'Muhasebe',          'Cari, fatura, ödeme, hakediş'),
-  ('satis',     'Satış',             'Teklif, müşteri, sipariş')
+  ('satis',     'Satış',             'Müşteri takip, teklif, sipariş')
 on conflict (kod) do nothing;
 
 -- ── ROL YETKİLERİ ────────────────────────────────────────────────────────────
@@ -24,14 +24,14 @@ from (values
   ('yonetici','malzeme',true,true,true,true,true), ('yonetici','bom',true,true,true,true,true),
   ('yonetici','satinalma',true,true,true,true,true),('yonetici','depo',true,true,true,true,true),
   ('yonetici','maliyet',true,true,true,true,true), ('yonetici','muhasebe',true,true,true,true,true),
-  ('yonetici','puantaj',true,true,true,true,true), ('yonetici','servis',true,true,true,true,true),
+  ('yonetici','crm',true,true,true,true,true),     ('yonetici','servis',true,true,true,true,true),
   ('yonetici','kalite',true,true,true,true,true),  ('yonetici','dokuman',true,true,true,true,true),
   ('yonetici','satis',true,true,true,true,true),   ('yonetici','sistem',true,false,false,false,false),
   -- MÜHENDİS
   ('muhendis','proje',true,true,true,false,false), ('muhendis','cari',true,false,false,false,false),
   ('muhendis','malzeme',true,true,true,false,false),('muhendis','bom',true,true,true,true,false),
   ('muhendis','satinalma',true,true,false,false,false),('muhendis','depo',true,false,false,false,false),
-  ('muhendis','maliyet',true,false,false,false,false),('muhendis','puantaj',true,true,true,false,false),
+  ('muhendis','maliyet',true,false,false,false,false),('muhendis','crm',true,true,true,false,false),
   ('muhendis','dokuman',true,true,true,false,false),('muhendis','kalite',true,true,true,false,false),
   ('muhendis','servis',true,true,true,false,false),
   -- SATIN ALMA
@@ -43,18 +43,18 @@ from (values
   ('depo','depo',true,true,true,false,false),      ('depo','malzeme',true,false,false,false,false),
   ('depo','satinalma',true,false,true,false,false),('depo','proje',true,false,false,false,false),
   -- SAHA / TEKNİSYEN
-  ('saha','servis',true,true,true,false,false),    ('saha','puantaj',true,true,true,false,false),
+  ('saha','servis',true,true,true,false,false),
   ('saha','proje',true,false,false,false,false),   ('saha','malzeme',true,false,false,false,false),
   ('saha','depo',true,false,false,false,false),    ('saha','kalite',true,true,false,false,false),
   ('saha','dokuman',true,false,false,false,false),
   -- MUHASEBE
   ('muhasebe','muhasebe',true,true,true,true,false),('muhasebe','cari',true,true,true,false,false),
   ('muhasebe','maliyet',true,false,false,false,false),('muhasebe','proje',true,false,false,false,false),
-  ('muhasebe','satinalma',true,false,false,false,false),('muhasebe','puantaj',true,false,false,false,true),
+  ('muhasebe','satinalma',true,false,false,false,false),('muhasebe','crm',true,false,false,false,false),
   -- SATIŞ
   ('satis','satis',true,true,true,true,false),     ('satis','cari',true,true,true,false,false),
   ('satis','proje',true,true,true,false,false),    ('satis','malzeme',true,false,false,false,false),
-  ('satis','muhasebe',true,false,false,false,false)
+  ('satis','muhasebe',true,false,false,false,false),('satis','crm',true,true,true,true,true)
 ) as x(rol,modul,g,e,d,s,o)
 join roles r on r.kod = x.rol
 on conflict (role_id, modul) do nothing;

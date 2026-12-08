@@ -28,5 +28,26 @@ do $$ begin
 exception when duplicate_table or duplicate_object then null; end $$;
 
 
+-- ── PUANTAJ MODÜLÜ KALDIRILDI (veri dahil) ──────────────────────────────────
+-- Eski kurulumlarda puantaj tablosu, tetikleyicisi, onay fonksiyonu, yetki
+-- satırları ve puantajdan doğan proje işçilik maliyetleri temizlenir.
+-- Yeni kurulumda bu nesneler hiç oluşmadığı için hiçbir şey yapmaz.
+do $$ begin
+  if to_regclass('public.timesheets') is not null then
+    execute 'drop trigger if exists trg_timesheet_cost on timesheets';
+  end if;
+end $$;
+drop function if exists apply_timesheet_cost() cascade;
+drop function if exists puantaj_onayla(bigint, text) cascade;
+delete from project_costs where kaynak_tablo = 'timesheets';
+drop table if exists timesheets cascade;
+delete from role_permissions where modul = 'puantaj';
+alter table app_users drop column if exists saatlik_maliyet;
+alter table app_users drop column if exists maliyet_cur;
+update roles set aciklama = 'Proje, BOM, doküman'            where kod = 'muhendis' and aciklama like '%puantaj%';
+update roles set aciklama = 'İş emri, servis raporu'         where kod = 'saha'     and aciklama like '%puantaj%';
+update roles set aciklama = 'Müşteri takip, teklif, sipariş' where kod = 'satis'    and aciklama = 'Teklif, müşteri, sipariş';
+
+
 -- NOT: Bu bölüm ŞEMA ile GÜVENLİK/TOHUM arasında çalışır. Tohum verisi burada
 -- eklenen kısıtlara güvendiği için sıra önemlidir; başa veya sona alınmamalıdır.

@@ -5,7 +5,6 @@ import { T } from "../ui/theme";
 const PLAN = {
   teklifler: ["Teklif no otomatik üretimi (TKF-2026-0001)", "Kalem bazlı maliyet ve kâr marjı", "Kazanıldı → proje otomatik açılır", "Revizyon geçmişi"],
   servis:    ["İş emri (arıza / periyodik / revizyon)", "Ekipman geçmişi ve garanti kontrolü", "Kullanılan parça → stok düşümü", "Saha raporu ve müşteri imzası"],
-  puantaj:   ["Günlük saat girişi (proje × faaliyet)", "Harcırah, konaklama, yol", "Yönetici onayı → proje maliyetine düşer", "Kişi ve proje bazlı adam-saat raporu"],
   satinalma: ["BOM'dan eksik malzeme talebi", "Talep → onay → sipariş zinciri", "Sipariş anındaki kur sabitlenir", "Mal kabul → depo girişi"],
   depo:      ["Çok depolu bakiye (merkez / saha / araç)", "Giriş, çıkış, transfer, sayım", "Projeye çıkış → maliyete otomatik yazılır", "Kritik seviye uyarıları"],
   bom:       ["Çok seviyeli ürün ağacı", "Revizyon (Rev.A / Rev.B) ve geçerlilik tarihi", "Pano etiketi ve alternatif malzeme", "BOM → talep dönüşümü"],

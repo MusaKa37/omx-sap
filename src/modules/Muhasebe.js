@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// CARİ & MUHASEBE
+// MUHASEBE — fatura, ödeme, tahsilat, masraf ve firma bazlı bakiye (Cari kartları ayrı sayfada)
 // ESATLAS'ta oturmuş olan davranışlar korundu: para birimi kırılımlı alacak/borç,
 // firma ve işlem olarak iki görünüm, ay+yıl birlikte filtreleme, fatura/ödeme
 // ayrımı, masraf düşülerek kâr hesabı ve işlem anındaki kurun sabitlenmesi.
@@ -290,12 +290,12 @@ export default function Muhasebe({ profil, yetkiVar, goster }) {
   // ── ANA EKRAN ─────────────────────────────────────────────────────────────
   return (
     <>
-      <Baslik ust="Finans" aciklama="Cari hesaplar, fatura ve ödeme takibi"
+      <Baslik ust="Finans" aciklama="Fatura, ödeme, tahsilat ve masraf kayıtları · firma bazlı bakiye"
         sag={<>
           <Btn onClick={yukle} disabled={yuk}>{yuk ? "Yenileniyor…" : "Yenile"}</Btn>
           {ekleyebilir && <Btn tur="birincil" ikon="＋" onClick={() => islemAc("")}>Yeni İşlem</Btn>}
         </>}>
-        Cari & Muhasebe
+        Muhasebe
       </Baslik>
 
       <DonemFiltresi {...{ fAy, setFAy, fYil, setFYil, yillar, donemEtiketi }} />

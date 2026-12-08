@@ -56,16 +56,16 @@ src/
 | Yetki | Arayüzde e-posta karşılaştırması | Veritabanında RLS + rol/modül matrisi |
 | Gezinme | Ana sayfada kart ızgarası | Kalıcı sol menü |
 | Stil | Her modülde tekrarlanan inline style | Tek token dosyası + ortak bileşen kütüphanesi |
-| Maliyet | Yok | Depo çıkışı, puantaj ve satın alma otomatik projeye düşer |
+| Maliyet | Yok | Depo çıkışı ve satın alma otomatik projeye düşer; işçilik elle girilir |
 | Kur | İşlem anında sabitleniyor | Aynı mantık korundu (`kur` sütunu + `tl_karsiligi()`) |
 
 ## Otomatik akışlar (veritabanı trigger'ları)
 
 - **Depo çıkışı → proje maliyeti**: `stock_moves` üzerinde `project_id` dolu bir
   çıkış/sarf hareketi girildiğinde `project_costs`'a malzeme maliyeti yazılır.
-- **Puantaj → proje maliyeti**: `timesheets` kaydı *onaylandığında* işçilik
-  maliyeti (saat × saatlik maliyet + harcırah + konaklama + yol) projeye düşer;
-  onay geri alınırsa kayıt silinir.
+- **Müşteri takip**: `lead_notes`'a telefon/toplantı/ziyaret/e-posta kaydı
+  girilince aday "görüşüldü" olur; olumlu aday `lead_cariye_aktar()` ile tek
+  işlemde Cari'ye müşteri kartı olarak aktarılır.
 - **Stok bakiyesi**: `stock_balances` doğrudan güncellenmez, `stock_moves`
   tetikleyicisi hesaplar. Transfer iki depoyu birlikte günceller, sayım mutlak
   değer yazar.

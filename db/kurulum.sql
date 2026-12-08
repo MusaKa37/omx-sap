@@ -70,9 +70,6 @@ create table if not exists app_users (
   departman    text,
   telefon      text,
   aktif        boolean default true,
-  -- İşçilik maliyeti hesabı için (puantaj → proje maliyeti)
-  saatlik_maliyet numeric(12,2) default 0,
-  maliyet_cur  para_birimi default 'TRY',
   created_at   timestamptz default now()
 );
 
@@ -571,36 +568,51 @@ create table if not exists goods_receipt_lines (
 );
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 9. PUANTAJ / ADAM-SAAT
---    Mühendislik ve saha işlerinde en büyük maliyet kalemi işçiliktir.
---    Malzeme takip edilip adam-saat edilmezse proje kârı yanlış çıkar.
+-- 9. MÜŞTERİ TAKİP (potansiyel müşteri / aday) — Obsidian benzeri not yapısı
+--    Her aday bir "not sayfası"dır: Markdown gövde, [[Ad]] ile diğer adaylara
+--    bağlantı, #etiket. Sonuç olumlu olunca lead_cariye_aktar() ile Cari'ye
+--    (companies) kart açılır; olumsuz aday silinmez, potansiyel olarak kalır.
 -- ─────────────────────────────────────────────────────────────────────────────
-create table if not exists timesheets (
-  id           bigserial primary key,
-  user_id      uuid references app_users(id),
-  project_id   bigint references projects(id),
-  task_id      bigint references project_tasks(id),
-  service_order_id bigint,                     -- servis işi ise
-  tarih        date not null default current_date,
-  saat         numeric(6,2) not null,
-  mesai_saat   numeric(6,2) default 0,
-  faaliyet     faaliyet_tipi not null default 'tasarim',
-  lokasyon     text default 'ofis',            -- ofis / saha / uzaktan
-  aciklama     text,
-  -- Saha işlerinde harcırah/konaklama ayrı maliyet kalemi
-  harcirah     numeric(12,2) default 0,
-  konaklama    numeric(12,2) default 0,
-  yol          numeric(12,2) default 0,
-  onay_durum   onay_durum default 'bekliyor',
-  onaylayan_id uuid references app_users(id),
-  -- Maliyet kaydı: puantaj girildiği anda geçerli saatlik maliyet donar
-  saatlik_maliyet numeric(12,2) default 0,
-  toplam_maliyet  numeric(14,2) default 0,
-  created_at   timestamptz default now(),
-  unique (user_id, project_id, tarih, faaliyet)
+create table if not exists leads (
+  id            bigserial primary key,
+  ad            text not null,                 -- firma/kişi adı; [[Ad]] bağlantısının hedefi
+  yetkili       text,
+  telefon       text,
+  email         text,
+  il            text,
+  sektor        text,
+  kaynak        text,                          -- referans, fuar, web, soğuk arama…
+  istekler      text,                          -- müşterinin talepleri
+  icerik        text not null default '',      -- Markdown not gövdesi
+  gorusuldu     boolean not null default false,
+  son_gorusme   date,
+  sonraki_adim  text,
+  sonraki_tarih date,
+  sonuc         text not null default 'potansiyel'
+                check (sonuc in ('potansiyel','olumlu','olumsuz')),
+  sonuc_notu    text,                          -- olumsuz nedeni vb.
+  company_id    bigint references companies(id) on delete set null,
+  sorumlu_id    uuid references app_users(id),
+  created_by    uuid references app_users(id),
+  created_at    timestamptz default now(),
+  updated_at    timestamptz default now()
 );
-create index if not exists idx_ts_proj on timesheets (project_id, tarih);
-create index if not exists idx_ts_user on timesheets (user_id, tarih);
+-- [[Ad]] bağlantısı tek bir adaya çözülmeli: ad, büyük/küçük harf duyarsız benzersiz
+create unique index if not exists ux_leads_ad on leads (lower(ad));
+create index if not exists idx_leads_sonuc on leads (sonuc);
+
+-- Görüşme / not günlüğü (her görüşme ayrı kayıt; zaman çizelgesi)
+create table if not exists lead_notes (
+  id          bigserial primary key,
+  lead_id     bigint not null references leads(id) on delete cascade,
+  tarih       date not null default current_date,
+  tip         text not null default 'not'
+              check (tip in ('telefon','toplanti','ziyaret','eposta','not')),
+  icerik      text not null,
+  yazan_id    uuid references app_users(id),
+  created_at  timestamptz default now()
+);
+create index if not exists idx_lead_notes on lead_notes (lead_id, tarih desc);
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 10. EKİPMAN PARKI (installed base) & SERVİS
@@ -781,7 +793,7 @@ create table if not exists project_costs (
   tarih        date not null default current_date,
   kaynak       maliyet_kaynak not null,
   -- Hangi kayıttan geldi (izlenebilirlik)
-  kaynak_tablo text,                          -- stock_moves / timesheets / purchase_orders / transactions / service_orders
+  kaynak_tablo text,                          -- stock_moves / purchase_orders / transactions / service_orders / manuel
   kaynak_id    bigint,
   aciklama     text,
   miktar       numeric(14,3),
@@ -825,7 +837,7 @@ begin new.updated_at = now(); return new; end $$;
 
 do $$ declare t text;
 begin
-  foreach t in array array['companies','materials','projects','material_suppliers'] loop
+  foreach t in array array['companies','materials','projects','material_suppliers','leads'] loop
     execute format('drop trigger if exists trg_touch_%1$s on %1$I', t);
     execute format('create trigger trg_touch_%1$s before update on %1$I
                     for each row execute function touch_updated_at()', t);
@@ -889,29 +901,65 @@ drop trigger if exists trg_stock_move on stock_moves;
 create trigger trg_stock_move after insert on stock_moves
   for each row execute function apply_stock_move();
 
--- 14.5 Puantaj → proje maliyeti (onaylandığında)
-create or replace function apply_timesheet_cost() returns trigger language plpgsql as $$
-declare v_tutar numeric;
+-- 14.5 Müşteri takip: görüşme kaydı → aday "görüşüldü" ve son görüşme tarihi
+--      'not' tipi kişisel nottur, görüşme sayılmaz. security definer: not
+--      ekleme yetkisi (crm.ekle) olan, aday kartını düzenleme yetkisi olmasa da
+--      görüşme durumunu güncelleyebilsin.
+create or replace function lead_note_gorusme() returns trigger
+language plpgsql security definer set search_path = public as $$
 begin
-  if new.project_id is null then return new; end if;
-  v_tutar := (coalesce(new.saat,0) + coalesce(new.mesai_saat,0) * 1.5) * coalesce(new.saatlik_maliyet,0)
-             + coalesce(new.harcirah,0) + coalesce(new.konaklama,0) + coalesce(new.yol,0);
-  new.toplam_maliyet := v_tutar;
-
-  delete from project_costs where kaynak_tablo = 'timesheets' and kaynak_id = new.id;
-  if new.onay_durum = 'onaylandi' then
-    insert into project_costs (project_id, tarih, kaynak, kaynak_tablo, kaynak_id,
-                               aciklama, miktar, birim_fiyat, tutar, cur, tutar_try)
-    values (new.project_id, new.tarih, 'iscilik', 'timesheets', new.id,
-            coalesce(new.aciklama, new.faaliyet::text), new.saat, new.saatlik_maliyet,
-            v_tutar, 'TRY', v_tutar);
+  if new.tip <> 'not' then
+    update leads
+       set gorusuldu   = true,
+           son_gorusme = greatest(coalesce(son_gorusme, new.tarih), new.tarih)
+     where id = new.lead_id;
   end if;
   return new;
 end $$;
 
-drop trigger if exists trg_timesheet_cost on timesheets;
-create trigger trg_timesheet_cost before insert or update on timesheets
-  for each row execute function apply_timesheet_cost();
+drop trigger if exists trg_lead_note_gorusme on lead_notes;
+create trigger trg_lead_note_gorusme after insert on lead_notes
+  for each row execute function lead_note_gorusme();
+
+-- 14.6 Olumlu aday → Cari kartı (tek işlem, atomik)
+--      Aynı unvanlı cari zaten varsa yenisi açılmaz, mevcut karta bağlanır
+--      (tedarikçi/taşeron ise "her_ikisi"ne çevrilir). Yetki: crm.duzenle + cari.ekle.
+create or replace function lead_cariye_aktar(p_lead_id bigint, p_kod text default null)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare
+  l    leads;
+  v_id bigint;
+begin
+  if not (has_perm('crm','duzenle') and has_perm('cari','ekle')) then
+    raise exception 'Bu işlem için yetkiniz yok.' using errcode = '42501';
+  end if;
+
+  select * into l from leads where id = p_lead_id for update;
+  if not found then
+    raise exception 'Aday kaydı bulunamadı (id=%).', p_lead_id;
+  end if;
+  if l.company_id is not null then
+    raise exception 'Bu aday zaten cariye aktarılmış.';
+  end if;
+
+  select id into v_id from companies where lower(unvan) = lower(l.ad) limit 1;
+  if v_id is null then
+    insert into companies (kod, unvan, tip, il, telefon, email, ilgili_kisi, notlar)
+    values (coalesce(nullif(trim(p_kod), ''), next_doc_no('CAR')), l.ad, 'musteri',
+            l.il, l.telefon, l.email, l.yetkili,
+            'Müşteri takipten aktarıldı.' ||
+            coalesce(E'\nİstekler: ' || nullif(trim(l.istekler), ''), ''))
+    returning id into v_id;
+  else
+    update companies
+       set tip   = case when tip in ('tedarikci','taseron') then 'her_ikisi'::firma_tipi else tip end,
+           aktif = true
+     where id = v_id;
+  end if;
+
+  update leads set company_id = v_id, sonuc = 'olumlu' where id = p_lead_id;
+  return v_id;
+end $$;
 
 -- ═════════════════════════════════════════════════════════════════════════════
 -- 15. RAPOR GÖRÜNÜMLERİ
@@ -1037,6 +1085,27 @@ do $$ begin
 exception when duplicate_table or duplicate_object then null; end $$;
 
 
+-- ── PUANTAJ MODÜLÜ KALDIRILDI (veri dahil) ──────────────────────────────────
+-- Eski kurulumlarda puantaj tablosu, tetikleyicisi, onay fonksiyonu, yetki
+-- satırları ve puantajdan doğan proje işçilik maliyetleri temizlenir.
+-- Yeni kurulumda bu nesneler hiç oluşmadığı için hiçbir şey yapmaz.
+do $$ begin
+  if to_regclass('public.timesheets') is not null then
+    execute 'drop trigger if exists trg_timesheet_cost on timesheets';
+  end if;
+end $$;
+drop function if exists apply_timesheet_cost() cascade;
+drop function if exists puantaj_onayla(bigint, text) cascade;
+delete from project_costs where kaynak_tablo = 'timesheets';
+drop table if exists timesheets cascade;
+delete from role_permissions where modul = 'puantaj';
+alter table app_users drop column if exists saatlik_maliyet;
+alter table app_users drop column if exists maliyet_cur;
+update roles set aciklama = 'Proje, BOM, doküman'            where kod = 'muhendis' and aciklama like '%puantaj%';
+update roles set aciklama = 'İş emri, servis raporu'         where kod = 'saha'     and aciklama like '%puantaj%';
+update roles set aciklama = 'Müşteri takip, teklif, sipariş' where kod = 'satis'    and aciklama = 'Teklif, müşteri, sipariş';
+
+
 -- NOT: Bu bölüm ŞEMA ile GÜVENLİK/TOHUM arasında çalışır. Tohum verisi burada
 -- eklenen kısıtlara güvendiği için sıra önemlidir; başa veya sona alınmamalıdır.
 
@@ -1095,7 +1164,7 @@ declare
     'warehouses','depo',             'stock_balances','depo',
     'stock_moves','depo',            'goods_receipts','depo',
     'goods_receipt_lines','depo',
-    'timesheets','puantaj',
+    'leads','crm',                   'lead_notes','crm',
     'equipment','servis',            'service_orders','servis',
     'service_order_parts','servis',
     'quality_checklists','kalite',   'quality_records','kalite',
@@ -1135,17 +1204,6 @@ end $$;
 drop policy if exists p_self_read on app_users;
 create policy p_self_read on app_users for select to authenticated using (id = auth.uid());
 
--- Puantaj: personel yalnızca kendi kaydını görsün/girsin (yönetici hepsini)
-drop policy if exists p_ts_own on timesheets;
-create policy p_ts_own on timesheets for select to authenticated
-  using (user_id = auth.uid() or has_perm('puantaj','onayla'));
-
--- Döngünün ürettiği genel görüntüleme politikası p_ts_own'u OR ile deliyordu:
--- puantaj.goruntule yetkisi olan herkes (ör. saha) tüm personelin kaydını ve
--- saatlik maliyetini görebiliyordu. Genel politika kaldırılır; görünürlük
--- yalnızca p_ts_own: kendi kaydı veya 'onayla' yetkisi.
-drop policy if exists p_sel_timesheets on timesheets;
-
 -- ── Herkes KENDİ rolünü ve o rolün izin satırlarını okuyabilsin ──────────────
 -- roles/role_permissions 'sistem' modülüne bağlı olduğundan admin/yönetici
 -- dışındaki roller yetki matrisini hiç okuyamıyor, uygulama onlara tamamen
@@ -1163,29 +1221,10 @@ drop policy if exists p_self_perms on role_permissions;
 create policy p_self_perms on role_permissions for select to authenticated
   using (role_id = current_role_id());
 
--- ── Puantaj onayı: 'onayla' yetkisi 'duzenle' istemeden onay verebilsin ──────
--- Eski akış düz UPDATE atıyordu; RLS 'duzenle' istediği için (ör. muhasebe
--- rolünde yok) güncelleme SESSİZCE 0 satır etkiliyor, ekranda ise "Onaylandı"
--- görünüyordu. Onay bu RPC üzerinden yapılır ve yalnızca onay alanlarını değiştirir.
-create or replace function puantaj_onayla(p_id bigint, p_karar text)
-returns void language plpgsql security definer set search_path = public as $$
-begin
-  if p_karar not in ('bekliyor','onaylandi','reddedildi') then
-    raise exception 'Geçersiz karar: %', p_karar;
-  end if;
-  if not has_perm('puantaj','onayla') then
-    raise exception 'Bu işlem için yetkiniz yok.' using errcode = '42501';
-  end if;
-  update timesheets
-     set onay_durum   = p_karar::onay_durum,
-         onaylayan_id = case when p_karar = 'bekliyor' then null else auth.uid() end
-   where id = p_id;
-  if not found then
-    raise exception 'Puantaj kaydı bulunamadı (id=%).', p_id;
-  end if;
-end $$;
-revoke all on function puantaj_onayla(bigint, text) from public;
-grant execute on function puantaj_onayla(bigint, text) to authenticated;
+-- ── Müşteri takip RPC'si: yalnızca giriş yapmış kullanıcı çağırabilir;
+--    yetki kontrolü fonksiyonun içinde (crm.duzenle + cari.ekle).
+revoke all on function lead_cariye_aktar(bigint, text) from public;
+grant execute on function lead_cariye_aktar(bigint, text) to authenticated;
 
 -- Yeni auth kullanıcısı → app_users kaydı (varsayılan rol: en düşük yetki)
 create or replace function handle_new_user() returns trigger
@@ -1217,12 +1256,12 @@ create trigger on_auth_user_created after insert on auth.users
 insert into roles (kod, ad, aciklama) values
   ('admin',     'Sistem Yöneticisi', 'Tam yetki'),
   ('yonetici',  'Yönetici',          'Tüm modülleri görür, onay verir'),
-  ('muhendis',  'Mühendis',          'Proje, BOM, doküman, puantaj'),
+  ('muhendis',  'Mühendis',          'Proje, BOM, doküman'),
   ('satinalma', 'Satın Alma',        'Talep, sipariş, tedarikçi, fiyat'),
   ('depo',      'Depo Sorumlusu',    'Stok, mal kabul, sevkiyat'),
-  ('saha',      'Saha / Teknisyen',  'İş emri, servis raporu, kendi puantajı'),
+  ('saha',      'Saha / Teknisyen',  'İş emri, servis raporu'),
   ('muhasebe',  'Muhasebe',          'Cari, fatura, ödeme, hakediş'),
-  ('satis',     'Satış',             'Teklif, müşteri, sipariş')
+  ('satis',     'Satış',             'Müşteri takip, teklif, sipariş')
 on conflict (kod) do nothing;
 
 -- ── ROL YETKİLERİ ────────────────────────────────────────────────────────────
@@ -1235,14 +1274,14 @@ from (values
   ('yonetici','malzeme',true,true,true,true,true), ('yonetici','bom',true,true,true,true,true),
   ('yonetici','satinalma',true,true,true,true,true),('yonetici','depo',true,true,true,true,true),
   ('yonetici','maliyet',true,true,true,true,true), ('yonetici','muhasebe',true,true,true,true,true),
-  ('yonetici','puantaj',true,true,true,true,true), ('yonetici','servis',true,true,true,true,true),
+  ('yonetici','crm',true,true,true,true,true),     ('yonetici','servis',true,true,true,true,true),
   ('yonetici','kalite',true,true,true,true,true),  ('yonetici','dokuman',true,true,true,true,true),
   ('yonetici','satis',true,true,true,true,true),   ('yonetici','sistem',true,false,false,false,false),
   -- MÜHENDİS
   ('muhendis','proje',true,true,true,false,false), ('muhendis','cari',true,false,false,false,false),
   ('muhendis','malzeme',true,true,true,false,false),('muhendis','bom',true,true,true,true,false),
   ('muhendis','satinalma',true,true,false,false,false),('muhendis','depo',true,false,false,false,false),
-  ('muhendis','maliyet',true,false,false,false,false),('muhendis','puantaj',true,true,true,false,false),
+  ('muhendis','maliyet',true,false,false,false,false),('muhendis','crm',true,true,true,false,false),
   ('muhendis','dokuman',true,true,true,false,false),('muhendis','kalite',true,true,true,false,false),
   ('muhendis','servis',true,true,true,false,false),
   -- SATIN ALMA
@@ -1254,18 +1293,18 @@ from (values
   ('depo','depo',true,true,true,false,false),      ('depo','malzeme',true,false,false,false,false),
   ('depo','satinalma',true,false,true,false,false),('depo','proje',true,false,false,false,false),
   -- SAHA / TEKNİSYEN
-  ('saha','servis',true,true,true,false,false),    ('saha','puantaj',true,true,true,false,false),
+  ('saha','servis',true,true,true,false,false),
   ('saha','proje',true,false,false,false,false),   ('saha','malzeme',true,false,false,false,false),
   ('saha','depo',true,false,false,false,false),    ('saha','kalite',true,true,false,false,false),
   ('saha','dokuman',true,false,false,false,false),
   -- MUHASEBE
   ('muhasebe','muhasebe',true,true,true,true,false),('muhasebe','cari',true,true,true,false,false),
   ('muhasebe','maliyet',true,false,false,false,false),('muhasebe','proje',true,false,false,false,false),
-  ('muhasebe','satinalma',true,false,false,false,false),('muhasebe','puantaj',true,false,false,false,true),
+  ('muhasebe','satinalma',true,false,false,false,false),('muhasebe','crm',true,false,false,false,false),
   -- SATIŞ
   ('satis','satis',true,true,true,true,false),     ('satis','cari',true,true,true,false,false),
   ('satis','proje',true,true,true,false,false),    ('satis','malzeme',true,false,false,false,false),
-  ('satis','muhasebe',true,false,false,false,false)
+  ('satis','muhasebe',true,false,false,false,false),('satis','crm',true,true,true,true,true)
 ) as x(rol,modul,g,e,d,s,o)
 join roles r on r.kod = x.rol
 on conflict (role_id, modul) do nothing;

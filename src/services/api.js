@@ -88,7 +88,7 @@ async function call(path, opts = {}, retry = true) {
 // Şemadaki belirsiz çiftler:
 //   projects   → app_users  (sorumlu_id, created_by)
 //   boms       → app_users  (onaylayan_id, created_by)
-//   timesheets → app_users  (user_id, onaylayan_id)
+//   leads      → app_users  (sorumlu_id, created_by)
 //   bom_lines  → materials  (material_id, alternatif_material_id)
 //   stock_moves→ warehouses (warehouse_id, hedef_warehouse_id)
 // Çözüm: ya sütunu "!" ile belirtin —

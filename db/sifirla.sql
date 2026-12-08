@@ -57,7 +57,8 @@ begin
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public'
        and p.proname in ('next_doc_no','touch_updated_at','tl_karsiligi',
-                         'apply_stock_move','apply_timesheet_cost',
+                         'apply_stock_move','apply_timesheet_cost','puantaj_onayla',
+                         'lead_note_gorusme','lead_cariye_aktar','current_role_id',
                          'current_role_kod','has_perm','handle_new_user')
   loop
     execute format('drop function if exists %s cascade', r.imza);

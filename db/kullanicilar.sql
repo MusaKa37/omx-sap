@@ -38,16 +38,10 @@ update app_users
 -- update app_users set role_id = (select id from roles where kod = 'muhendis')
 --  where email in ('ad.soyad@omx.com.tr');
 
--- ── Saatlik maliyet (puantajın proje maliyetine dönüşmesi için) ─────────────
--- Puantaj modülü devreye girdiğinde bu değer kullanılır. Şimdi girilebilir.
---
--- update app_users set saatlik_maliyet = 900 where email = 'musa.karakurt@omx.com.tr';
-
 -- ── Kontrol ─────────────────────────────────────────────────────────────────
 select u.email,
        u.ad_soyad,
        coalesce(r.ad, '— rol atanmamış —') as rol,
-       u.saatlik_maliyet,
        u.aktif
   from app_users u
   left join roles r on r.id = u.role_id

@@ -12,9 +12,9 @@ import { Kart, Baslik, Btn, Rozet, Tablo, Modal, Alan, Giris, Secim, Satir,
          Arama, Sekmeler, Bos, fmtPara, fmtTarih, fmtTarihSaat, parseSayi, bugun, eslesir } from "../ui/kit";
 
 const MODULLER = [
-  ["proje", "Proje"], ["cari", "Müşteri & Tedarikçi"], ["malzeme", "Malzeme"],
-  ["bom", "Ürün Ağacı"], ["satinalma", "Satın Alma"], ["depo", "Depo & Stok"],
-  ["puantaj", "Puantaj"], ["servis", "Servis & Ekipman"], ["kalite", "Kalite"],
+  ["proje", "Proje"], ["crm", "Müşteri Takip"], ["cari", "Cari (Müşteri/Tedarikçi)"],
+  ["malzeme", "Malzeme"], ["bom", "Ürün Ağacı"], ["satinalma", "Satın Alma"],
+  ["depo", "Depo & Stok"], ["servis", "Servis & Ekipman"], ["kalite", "Kalite"],
   ["dokuman", "Doküman"], ["maliyet", "Proje Maliyet"], ["muhasebe", "Muhasebe"],
   ["satis", "Teklif & Satış"], ["sistem", "Sistem"],
 ];
@@ -73,7 +73,6 @@ export default function Ayarlar({ profil, yetkiVar, goster }) {
         ad_soyad: f.ad_soyad?.trim() || null,
         role_id: f.role_id ? Number(f.role_id) : null,
         departman: f.departman || null, telefon: f.telefon || null,
-        saatlik_maliyet: parseSayi(f.saatlik_maliyet) || 0,
         aktif: !!f.aktif,
       });
       logAudit({ tablo: "app_users", kayit_id: f.id, islem: "update",
@@ -172,8 +171,7 @@ export default function Ayarlar({ profil, yetkiVar, goster }) {
           </Kart>
 
           <Tablo yukleniyor={yuk} veri={gorunenKullanicilar}
-            onSatirTikla={admin ? u => setKulForm({ ...u, role_id: u.role_id || "",
-              saatlik_maliyet: String(u.saatlik_maliyet ?? "") }) : undefined}
+            onSatirTikla={admin ? u => setKulForm({ ...u, role_id: u.role_id || "" }) : undefined}
             bosMesaj="Kullanıcı yok"
             sutunlar={[
               { anahtar: "ad_soyad", baslik: "Kullanıcı",
@@ -190,10 +188,6 @@ export default function Ayarlar({ profil, yetkiVar, goster }) {
                   : <Rozet renk={T.renk.hata} zemin={T.renk.hataAcik}>Rol atanmadı</Rozet> },
               { anahtar: "departman", baslik: "Departman", genislik: 150, render: r => r.departman || "—" },
               { anahtar: "telefon", baslik: "Telefon", genislik: 140, render: r => r.telefon || "—" },
-              { anahtar: "saatlik_maliyet", baslik: "Saatlik Maliyet", hizala: "right", genislik: 150,
-                render: r => Number(r.saatlik_maliyet)
-                  ? fmtPara(r.saatlik_maliyet)
-                  : <span style={{ color: T.renk.uyari, fontSize: 12 }}>tanımsız</span> },
               { anahtar: "aktif", baslik: "Durum", genislik: 100,
                 render: r => r.aktif === false
                   ? <Rozet renk={T.renk.hata} zemin={T.renk.hataAcik}>Pasif</Rozet>
@@ -377,12 +371,6 @@ export default function Ayarlar({ profil, yetkiVar, goster }) {
               <Alan etiket="Telefon" genislik="180px">
                 <Giris value={kulForm.telefon || ""}
                   onChange={e => setKulForm(f => ({ ...f, telefon: e.target.value }))} />
-              </Alan>
-              <Alan etiket="Saatlik Maliyet" genislik="180px"
-                ipucu="Puantaj bu değerle proje maliyetine yazılır">
-                <Giris value={kulForm.saatlik_maliyet}
-                  onChange={e => setKulForm(f => ({ ...f, saatlik_maliyet: e.target.value }))}
-                  placeholder="0,00" />
               </Alan>
             </Satir>
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>

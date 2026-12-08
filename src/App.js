@@ -8,12 +8,12 @@ import { Btn, Giris, Alan, Kart, useBildirim } from "./ui/kit";
 import Panel     from "./modules/Panel";
 import Projeler  from "./modules/Projeler";
 import Cariler   from "./modules/Cariler";
+import Takip     from "./modules/Takip";
 import Malzeme   from "./modules/Malzeme";
 import Yapim     from "./modules/Yapim";
 import Depo      from "./modules/Depo";
 import SatinAlma from "./modules/SatinAlma";
 import Bom       from "./modules/Bom";
-import Puantaj   from "./modules/Puantaj";
 import Servis    from "./modules/Servis";
 import Ekipman   from "./modules/Ekipman";
 import Teklif    from "./modules/Teklif";
@@ -25,11 +25,11 @@ const MODULLER = {
   dashboard: Panel,
   projeler:  Projeler,
   cariler:   Cariler,
+  takip:     Takip,
   malzeme:   Malzeme,
   depo:      Depo,
   satinalma: SatinAlma,
   bom:       Bom,
-  puantaj:   Puantaj,
   servis:    Servis,
   ekipman:   Ekipman,
   teklifler: Teklif,
@@ -43,6 +43,7 @@ export default function App() {
   const [profil, setProfil]   = useState(null);   // app_users kaydı + rol
   const [yetkiler, setYetki]  = useState({});     // { modul: {goruntule, ekle, ...} }
   const [sayfa, setSayfa]     = useState("dashboard");
+  const [param, setParam]     = useState(null);   // sayfaya geçerken taşınan seçim (ör. { leadId })
   const [hazir, setHazir]     = useState(false);
   const [giris, setGiris]     = useState({ email: "", sifre: "", hata: "", bekle: false });
   const { goster, Bildirimler } = useBildirim();
@@ -95,6 +96,9 @@ export default function App() {
     }
   }
 
+  // Sayfa geçişi: isteğe bağlı parametreyle (Cari → Müşteri Takip kaydı gibi)
+  const git = useCallback((s, p = null) => { setParam(p); setSayfa(s); }, []);
+
   async function cikisYap() {
     await signOut();
     setOturum(null); setProfil(null); setYetki({}); setSayfa("dashboard");
@@ -141,9 +145,9 @@ REACT_APP_SB_KEY=sb_publishable_...`}
 
   return (
     <>
-      <Kabuk aktif={sayfa} onGecis={setSayfa} yetkiVar={yetkiVar}
+      <Kabuk aktif={sayfa} onGecis={s => git(s)} yetkiVar={yetkiVar}
         kullanici={profil} onCikis={cikisYap}>
-        <Aktif profil={profil} yetkiVar={yetkiVar} goster={goster} git={setSayfa} sayfaId={sayfa} />
+        <Aktif profil={profil} yetkiVar={yetkiVar} goster={goster} git={git} sayfaId={sayfa} param={param} />
       </Kabuk>
       <Bildirimler />
     </>
@@ -186,7 +190,7 @@ function GirisEkrani({ giris, setGiris, onGiris }) {
             Teklif verdiğiniz andan garanti bitene kadar<br />tek sistem.
           </h2>
           <p style={{ fontSize: 14.5, color: "#bfdbfe", lineHeight: 1.75, margin: 0 }}>
-            Proje · BOM · Satın alma · Depo · Puantaj · Servis · Maliyet.
+            Müşteri takip · Proje · BOM · Satın alma · Depo · Servis · Maliyet.
             Her harcama otomatik olarak projeye düşer; kârı tahmin etmezsiniz, görürsünüz.
           </p>
         </div>

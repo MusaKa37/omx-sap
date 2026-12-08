@@ -22,25 +22,27 @@ export const MENU = [
   { grup: "Genel", ogeler: [
     { id: "dashboard", ad: "Panel",          ikon: "▦", modul: null },
   ]},
+  { grup: "Satış", ogeler: [
+    { id: "takip",     ad: "Müşteri Takip",  ikon: "◎", modul: "crm" },
+    { id: "teklifler", ad: "Teklifler",      ikon: "✎", modul: "satis" },
+  ]},
   { grup: "Operasyon", ogeler: [
     { id: "projeler",  ad: "Projeler",       ikon: "◈", modul: "proje" },
-    { id: "teklifler", ad: "Teklifler",      ikon: "✎", modul: "satis" },
     { id: "servis",    ad: "Servis & Bakım", ikon: "⚙", modul: "servis" },
-    { id: "puantaj",   ad: "Puantaj",        ikon: "◷", modul: "puantaj" },
   ]},
   { grup: "Tedarik Zinciri", ogeler: [
     { id: "satinalma", ad: "Satın Alma",     ikon: "⇩", modul: "satinalma" },
     { id: "depo",      ad: "Depo & Stok",    ikon: "▤", modul: "depo" },
   ]},
   { grup: "Ana Veri", ogeler: [
-    { id: "cariler",   ad: "Müşteri & Tedarikçi", ikon: "◉", modul: "cari" },
+    { id: "cariler",   ad: "Cari",                ikon: "◉", modul: "cari" },
     { id: "malzeme",   ad: "Malzeme Kartları",    ikon: "◇", modul: "malzeme" },
     { id: "bom",       ad: "Ürün Ağacı (BOM)",    ikon: "⑂", modul: "bom" },
     { id: "ekipman",   ad: "Ekipman Parkı",       ikon: "▣", modul: "servis" },
   ]},
   { grup: "Finans", ogeler: [
+    { id: "muhasebe",  ad: "Muhasebe",       ikon: "₺", modul: "muhasebe" },
     { id: "maliyet",   ad: "Proje Maliyet",  ikon: "∑", modul: "maliyet" },
-    { id: "muhasebe",  ad: "Cari & Muhasebe",ikon: "₺", modul: "muhasebe" },
   ]},
   { grup: "Sistem", ogeler: [
     { id: "ayarlar",   ad: "Ayarlar",        ikon: "⚒", modul: null },

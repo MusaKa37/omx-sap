@@ -30,16 +30,16 @@ Mimari ve modül haritası: [OKUBENI.md](OKUBENI.md)
 |---|---|---|
 | ✅ | **Panel** | Aktif proje, geciken termin, ciro, net kâr, açık sipariş, kritik stok, yaklaşan bakım |
 | ✅ | **Projeler** | Proje kartı, iş kırılımı (WBS), maliyet defteri, revizyonlu doküman |
-| ✅ | **Müşteri & Tedarikçi** | Tek cari kartı, para birimi kırılımlı bakiye, vade, risk limiti |
+| ✅ | **Müşteri Takip** | Obsidian benzeri aday notları: Markdown, `[[bağlantı]]`, `#etiket`, geri bağlantılar, ilişki grafiği, görüşme günlüğü; olumlu → Cari, olumsuz → potansiyel kalır |
+| ✅ | **Cari** | Müşteriler · Tedarikçiler bölümleri, para birimi kırılımlı bakiye, vade, risk limiti |
 | ✅ | **Malzeme Kartları** | Otomasyon kategori ağacı, üretici parça no, kritik seviye, tedarikçi fiyatları |
 | ✅ | **Ürün Ağacı (BOM)** | Çok seviyeli ağaç, revizyon, pano etiketi, BOM → talep |
 | ✅ | **Satın Alma** | Talep → onay → sipariş → mal kabul, kur sabitleme |
 | ✅ | **Depo & Stok** | Çok depolu bakiye, transfer, sayım, rezerve |
-| ✅ | **Puantaj** | Proje × faaliyet saat girişi, harcırah, yönetici onayı |
 | ✅ | **Servis & Ekipman** | İş emri, ekipman parkı, PLC/HMI sürüm takibi, bakım takvimi |
 | ✅ | **Teklifler** | Kalem bazlı maliyet ve marj, kazanılan teklif projeye dönüşür |
 | ✅ | **Proje Maliyet** | Bütçe ↔ gerçekleşen, kalem dağılımı, Excel'e aktarım |
-| ✅ | **Cari & Muhasebe** | Para birimi kırılımlı alacak/borç, fatura-ödeme, PDF ek, dönem kârı |
+| ✅ | **Muhasebe** | Para birimi kırılımlı alacak/borç, fatura-ödeme, PDF ek, dönem kârı |
 | ✅ | **Ayarlar** | Kullanıcı ve rol yönetimi, yetki matrisi, kurlar, denetim kayıtları |
 
 Faz 1–4 tamamlandı: tüm modüller devrede.
@@ -70,8 +70,9 @@ kayıt varsa kendini durduran bir güvenlik kilidi vardır. Normalde gerekmez,
 
 - **Depo çıkışı → proje maliyeti.** `project_id` dolu bir çıkış hareketi girildiği
   anda malzeme maliyeti proje defterine yazılır.
-- **Puantaj → proje maliyeti.** Onaylanınca (saat × saatlik maliyet + harcırah +
-  konaklama + yol) projeye düşer; onay geri alınınca kayıt silinir.
+- **Olumlu aday → Cari kartı.** `lead_cariye_aktar()` tek işlemde müşteri kartı açar
+  (aynı unvanlı cari varsa ona bağlanır); görüşme kaydı adayı "görüşüldü" yapar.
+- İşçilik maliyeti (puantaj modülü kaldırıldı) proje maliyet defterine elle girilir.
 - **Stok bakiyesi hareketten hesaplanır.** Bakiye elle güncellenmez; transfer iki
   depoyu birlikte günceller, sayım mutlak değer yazar.
 - **Belge numaraları** yıl bazlı sayaçtan gelir: `OMX-2026-0001`.

@@ -17,7 +17,7 @@ const KAYNAK = [
 ];
 const KAYNAK_AD = Object.fromEntries(KAYNAK);
 const KAYNAK_TABLO_AD = {
-  stock_moves: "Depo çıkışı", timesheets: "Puantaj", purchase_orders: "Satın alma",
+  stock_moves: "Depo çıkışı", purchase_orders: "Satın alma",
   transactions: "Fatura", service_orders: "Servis", manuel: "Manuel giriş",
 };
 const SIRALAMA = [

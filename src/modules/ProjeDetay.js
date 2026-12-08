@@ -331,7 +331,7 @@ function Gorevler({ projeId, gorevler, kullanicilar, yetki, goster, onYenile }) 
               <Alan etiket="Plan Saat" genislik="120px">
                 <Giris value={form.plan_saat} onChange={e => setForm(f => ({ ...f, plan_saat: e.target.value }))} />
               </Alan>
-              <Alan etiket="Gerçek Saat" genislik="120px" ipucu="Puantajdan da beslenir">
+              <Alan etiket="Gerçek Saat" genislik="120px">
                 <Giris value={form.gercek_saat} onChange={e => setForm(f => ({ ...f, gercek_saat: e.target.value }))} />
               </Alan>
               <Alan etiket="İlerleme (%)" genislik="120px">
@@ -412,7 +412,7 @@ function Maliyetler({ projeId, maliyet, yetki, goster, onYenile }) {
           { anahtar: "aciklama", baslik: "Açıklama", render: r => r.aciklama || "—" },
           { anahtar: "kaynak_tablo", baslik: "Kaynak", genislik: 130,
             render: r => <span style={{ fontSize: 11.5, color: T.renk.metinPasif }}>
-              {({ stock_moves: "Depo çıkışı", timesheets: "Puantaj", purchase_orders: "Satın alma",
+              {({ stock_moves: "Depo çıkışı", purchase_orders: "Satın alma",
                   transactions: "Fatura", service_orders: "Servis", manuel: "Manuel giriş" })[r.kaynak_tablo] || r.kaynak_tablo || "—"}</span> },
           { anahtar: "tutar", baslik: "Tutar", hizala: "right", genislik: 130,
             render: r => fmtPara(r.tutar, r.cur) },
@@ -421,7 +421,7 @@ function Maliyetler({ projeId, maliyet, yetki, goster, onYenile }) {
         ]} />
 
       <Modal acik={!!form} onKapat={() => setForm(null)} genislik={560} baslik="Maliyet Kaydı Ekle"
-        aciklama="Depo çıkışı, puantaj ve satın alma maliyetleri otomatik düşer; buradan yalnızca elle kalem eklenir."
+        aciklama="Depo çıkışı ve satın alma maliyetleri otomatik düşer; işçilik ve diğer kalemler buradan elle eklenir."
         altBar={<>
           <Btn onClick={() => setForm(null)}>Vazgeç</Btn>
           <Btn tur="birincil" onClick={kaydet} disabled={kay}>{kay ? "Kaydediliyor…" : "Ekle"}</Btn>

@@ -1,6 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// MÜŞTERİ & TEDARİKÇİ — tek cari kartı, tip alanıyla ayrılır.
-// Bir firma hem müşteri hem tedarikçi olabilir ("her_ikisi").
+// CARİ — iki bölüm: Müşteriler · Tedarikçiler (taşeron dahil).
+// Tek cari kartı (companies), tip alanıyla ayrılır; "her_ikisi" iki bölümde de
+// görünür. Müşteri Takip'te olumlu sonuçlanan aday buraya kart olarak düşer.
+// Fatura/ödeme kayıtları ayrı Muhasebe sayfasındadır.
 // ─────────────────────────────────────────────────────────────────────────────
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { api, nextDocNo, logAudit } from "../services/api";
@@ -12,6 +14,10 @@ import { Kart, Baslik, Btn, Rozet, Tablo, Modal, Alan, Giris, Metin, Secim, Sati
 const TIPLER = [["musteri", "Müşteri"], ["tedarikci", "Tedarikçi"],
                 ["taseron", "Taşeron"], ["her_ikisi", "Müşteri + Tedarikçi"]];
 const TIP_ETIKET = Object.fromEntries(TIPLER);
+const BOLUM_TIPLER = {
+  musteri:   ["musteri", "her_ikisi"],
+  tedarikci: ["tedarikci", "taseron", "her_ikisi"],
+};
 const CURLAR = [["TRY", "₺ TL"], ["EUR", "€ EUR"], ["USD", "$ USD"], ["GBP", "£ GBP"]];
 
 const BOS = {
@@ -20,12 +26,14 @@ const BOS = {
   ilgili_kisi: "", varsayilan_cur: "TRY", vade_gun: 0, risk_limiti: "", notlar: "", aktif: true,
 };
 
-export default function Cariler({ yetkiVar, goster }) {
+export default function Cariler({ yetkiVar, goster, git }) {
   const [liste, setListe] = useState([]);
   const [bakiye, setBakiye] = useState({});
+  const [adaylar, setAdaylar] = useState({});      // company_id → müşteri takip kaydı
   const [yuk, setYuk] = useState(true);
   const [ara, setAra] = useState("");
-  const [sekme, setSekme] = useState("hepsi");
+  const [bolum, setBolum] = useState("musteri");    // musteri | tedarikci
+  const [pasifGoster, setPasifGoster] = useState(false);
   const [form, setForm] = useState(null);
   const [kay, setKay] = useState(false);
   const [silinecek, setSil] = useState(null);
@@ -38,11 +46,14 @@ export default function Cariler({ yetkiVar, goster }) {
   const yukle = useCallback(async () => {
     setYuk(true);
     try {
-      const [c, b] = await Promise.all([
+      const [c, b, l] = await Promise.all([
         api.list("companies", { order: "unvan.asc", limit: 2000 }),
         yetkiVar("muhasebe") ? api.list("v_company_balance", { limit: 5000 }).catch(() => []) : [],
+        yetkiVar("crm") ? api.list("leads", { select: "id,ad,company_id,son_gorusme",
+                                              limit: 5000 }).catch(() => []) : [],
       ]);
       setListe(c);
+      setAdaylar(Object.fromEntries(l.filter(x => x.company_id).map(x => [x.company_id, x])));
       const h = {};
       b.forEach(r => {
         if (!r.cur) return;
@@ -56,19 +67,17 @@ export default function Cariler({ yetkiVar, goster }) {
   useEffect(() => { yukle(); }, [yukle]);
 
   const filtreli = useMemo(() => liste.filter(c => {
-    if (sekme === "musteri" && !["musteri", "her_ikisi"].includes(c.tip)) return false;
-    if (sekme === "tedarikci" && !["tedarikci", "her_ikisi", "taseron"].includes(c.tip)) return false;
-    if (sekme === "pasif" && c.aktif) return false;
-    if (sekme !== "pasif" && !c.aktif) return false;
+    if (!BOLUM_TIPLER[bolum].includes(c.tip)) return false;
+    if (!pasifGoster && !c.aktif) return false;
     if (ara && !(eslesir(c.unvan, ara) || eslesir(c.kod, ara) || eslesir(c.vergi_no, ara)
               || eslesir(c.ilgili_kisi, ara) || eslesir(c.il, ara))) return false;
     return true;
-  }), [liste, ara, sekme]);
+  }), [liste, ara, bolum, pasifGoster]);
 
   async function yeniAc() {
     let kod = "";
     try { kod = await nextDocNo("CAR"); } catch { /* sayaç yoksa elle girilir */ }
-    setForm({ ...BOS, kod });
+    setForm({ ...BOS, kod, tip: bolum === "tedarikci" ? "tedarikci" : "musteri" });
   }
 
   async function kaydet() {
@@ -104,12 +113,17 @@ export default function Cariler({ yetkiVar, goster }) {
     } catch (e) { goster(e.message, "hata"); setSil(null); }
   }
 
+  const bolumdekiler = liste.filter(c => BOLUM_TIPLER[bolum].includes(c.tip));
   const sayilar = {
-    hepsi: liste.filter(c => c.aktif).length,
-    musteri: liste.filter(c => c.aktif && ["musteri", "her_ikisi"].includes(c.tip)).length,
-    tedarikci: liste.filter(c => c.aktif && ["tedarikci", "her_ikisi", "taseron"].includes(c.tip)).length,
-    pasif: liste.filter(c => !c.aktif).length,
+    musteri:   liste.filter(c => c.aktif && BOLUM_TIPLER.musteri.includes(c.tip)).length,
+    tedarikci: liste.filter(c => c.aktif && BOLUM_TIPLER.tedarikci.includes(c.tip)).length,
+    aktif:     bolumdekiler.filter(c => c.aktif).length,
+    pasif:     bolumdekiler.filter(c => !c.aktif).length,
+    ikisi:     bolumdekiler.filter(c => c.aktif && c.tip === "her_ikisi").length,
+    takiptenGelen: bolumdekiler.filter(c => adaylar[c.id]).length,
+    taseron:   bolumdekiler.filter(c => c.aktif && c.tip === "taseron").length,
   };
+  const bolumAd = bolum === "musteri" ? "Müşteri" : "Tedarikçi";
 
   const bakiyeGoster = id => {
     const b = bakiye[id];
@@ -130,42 +144,55 @@ export default function Cariler({ yetkiVar, goster }) {
 
   return (
     <>
-      <Baslik ust="Ana Veri" aciklama="Müşteri, tedarikçi ve taşeron kartları"
-        sag={ekleyebilir && <Btn tur="birincil" onClick={yeniAc} ikon="＋">Yeni Cari</Btn>}>
-        Müşteri & Tedarikçi
+      <Baslik ust="Ana Veri" aciklama="Müşteri ve tedarikçi cari kartları · bakiyeler Muhasebe kayıtlarından gelir"
+        sag={ekleyebilir && <Btn tur="birincil" onClick={yeniAc} ikon="＋">Yeni {bolumAd}</Btn>}>
+        Cari
       </Baslik>
+
+      <Sekmeler aktif={bolum} onDegisim={setBolum} sekmeler={[
+        { anahtar: "musteri", baslik: "Müşteriler", sayi: sayilar.musteri },
+        { anahtar: "tedarikci", baslik: "Tedarikçiler", sayi: sayilar.tedarikci },
+      ]} />
 
       <div style={{ display: "grid", gap: 12, marginBottom: 18,
         gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
-        <Olcum etiket="Toplam Aktif Cari" deger={sayilar.hepsi} ikon="◉" />
-        <Olcum etiket="Müşteri" deger={sayilar.musteri} ikon="◈" renk={T.renk.basari} zemin={T.renk.basariAcik} />
-        <Olcum etiket="Tedarikçi / Taşeron" deger={sayilar.tedarikci} ikon="⇩" renk={T.renk.uyari} zemin={T.renk.uyariAcik} />
+        <Olcum etiket={`Aktif ${bolumAd}`} deger={sayilar.aktif} ikon={bolum === "musteri" ? "◈" : "⇩"}
+          renk={bolum === "musteri" ? T.renk.basari : T.renk.uyari}
+          zemin={bolum === "musteri" ? T.renk.basariAcik : T.renk.uyariAcik} />
+        {bolum === "musteri"
+          ? <Olcum etiket="Müşteri Takipten Gelen" deger={sayilar.takiptenGelen} ikon="◎"
+              alt="olumlu sonuçlanan adaylar" />
+          : <Olcum etiket="Taşeron" deger={sayilar.taseron} ikon="⚒" />}
+        <Olcum etiket="Hem Müşteri Hem Tedarikçi" deger={sayilar.ikisi} ikon="⇄"
+          renk={T.renk.mor} zemin={T.renk.morAcik} />
         <Olcum etiket="Pasif" deger={sayilar.pasif} ikon="◌" renk={T.renk.metinPasif} zemin="#f1f5f9" />
       </div>
-
-      <Sekmeler aktif={sekme} onDegisim={setSekme} sekmeler={[
-        { anahtar: "hepsi", baslik: "Tümü", sayi: sayilar.hepsi },
-        { anahtar: "musteri", baslik: "Müşteriler", sayi: sayilar.musteri },
-        { anahtar: "tedarikci", baslik: "Tedarikçi & Taşeron", sayi: sayilar.tedarikci },
-        { anahtar: "pasif", baslik: "Pasif", sayi: sayilar.pasif },
-      ]} />
 
       <Kart pad={13} style={{ marginBottom: 14 }}>
         <Satir style={{ alignItems: "center" }}>
           <Arama deger={ara} onDegisim={setAra} yer="Unvan, kod, vergi no, ilgili kişi, il…" genislik={340} />
+          <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12.5, color: T.renk.metinSoluk }}>
+            <input type="checkbox" checked={pasifGoster} onChange={e => setPasifGoster(e.target.checked)} />
+            Pasifleri de göster
+          </label>
           <div style={{ marginLeft: "auto", fontSize: 12.5, color: T.renk.metinPasif }}>{filtreli.length} kayıt</div>
         </Satir>
       </Kart>
 
       <Tablo yukleniyor={yuk} veri={filtreli} onSatirTikla={c => setDetay(c)}
-        bosMesaj={ara ? "Aramaya uyan cari yok" : "Henüz cari kaydı yok"}
+        bosMesaj={ara ? "Aramaya uyan cari yok" : `Henüz ${bolumAd.toLocaleLowerCase("tr-TR")} kaydı yok`}
         sutunlar={[
           { anahtar: "kod", baslik: "Kod", genislik: 110,
             render: r => <span style={{ fontFamily: "monospace", fontSize: 12, color: T.renk.marka }}>{r.kod || "—"}</span> },
           { anahtar: "unvan", baslik: "Unvan",
             render: r => (
               <div>
-                <div style={{ fontWeight: 550 }}>{r.unvan}</div>
+                <div style={{ fontWeight: 550 }}>
+                  {r.unvan}
+                  {!r.aktif && <span style={{ marginLeft: 7, fontSize: 11, color: T.renk.hata }}>pasif</span>}
+                  {adaylar[r.id] && <span title="Müşteri Takip'ten aktarıldı"
+                    style={{ marginLeft: 7, fontSize: 11, color: T.renk.mor }}>◎ takip</span>}
+                </div>
                 <div style={{ fontSize: 11.5, color: T.renk.metinPasif }}>
                   {[r.ilgili_kisi, r.il].filter(Boolean).join(" · ") || "—"}
                 </div>
@@ -197,6 +224,17 @@ export default function Cariler({ yetkiVar, goster }) {
               <Rozet renk={T.renk.marka} zemin={T.renk.markaAcik}>{TIP_ETIKET[detay.tip]}</Rozet>
               {!detay.aktif && <Rozet renk={T.renk.hata} zemin={T.renk.hataAcik}>Pasif</Rozet>}
             </Satir>
+            {adaylar[detay.id] && (
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14,
+                padding: "10px 13px", background: T.renk.morAcik, borderRadius: 9, fontSize: 12.5 }}>
+                <span style={{ color: T.renk.mor, fontSize: 16 }}>◎</span>
+                <span style={{ flex: 1, color: T.renk.metinSoluk }}>
+                  Müşteri Takip'ten aktarıldı — görüşme notları ve istekler orada.
+                </span>
+                {git && <Btn boyut="sm" onClick={() => git("takip", { leadId: adaylar[detay.id].id })}>
+                  Notları aç →</Btn>}
+              </div>
+            )}
             {[
               ["Vergi Dairesi / No", [detay.vergi_dairesi, detay.vergi_no].filter(Boolean).join(" · ")],
               ["İlgili Kişi", detay.ilgili_kisi], ["Telefon", detay.telefon], ["E-posta", detay.email],
