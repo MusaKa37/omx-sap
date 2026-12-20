@@ -12,11 +12,9 @@ import { Kart, Baslik, Btn, Rozet, Tablo, Modal, Alan, Giris, Secim, Satir,
          Arama, Sekmeler, Bos, fmtPara, fmtTarih, fmtTarihSaat, parseSayi, bugun, eslesir } from "../ui/kit";
 
 const MODULLER = [
-  ["proje", "Proje"], ["crm", "Müşteri Takip"], ["cari", "Cari (Müşteri/Tedarikçi)"],
-  ["malzeme", "Malzeme"], ["bom", "Ürün Ağacı"], ["satinalma", "Satın Alma"],
-  ["depo", "Depo & Stok"], ["servis", "Servis & Ekipman"], ["kalite", "Kalite"],
-  ["dokuman", "Doküman"], ["maliyet", "Proje Maliyet"], ["muhasebe", "Muhasebe"],
-  ["satis", "Teklif & Satış"], ["sistem", "Sistem"],
+  ["crm", "Müşteriler"], ["proje", "Projeler"], ["gorev", "Yapılacaklar"], ["bilgi", "Teknik Bilgiler"],
+  ["cari", "Cari"], ["malzeme", "Malzeme Kartları"], ["muhasebe", "Muhasebe ve 6 aylık mali tablo"],
+  ["dokuman", "Proje dosyaları"], ["maliyet", "Proje maliyeti"], ["sistem", "Sistem"],
 ];
 const IZINLER = [["goruntule", "Görüntüle"], ["ekle", "Ekle"], ["duzenle", "Düzenle"],
                  ["sil", "Sil"], ["onayla", "Onayla"]];

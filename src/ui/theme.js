@@ -70,8 +70,10 @@ export const DURUM_ETIKET = {
 };
 
 export const PROJE_TIPI_ETIKET = {
-  muhendislik: "Mühendislik", revizyon: "Revizyon", taahhut_montaj: "Taahhüt / Montaj",
-  bakim_servis: "Bakım & Servis", plc_hmi: "PLC / HMI Otomasyon", diger: "Diğer",
+  elektronik_tasarim: "Elektronik Tasarım", pcb_kablaj: "PCB / Kablaj", pano: "Pano",
+  yazilim: "Gömülü Yazılım", muhendislik: "Mühendislik Hizmeti", revizyon: "Revizyon",
+  taahhut_montaj: "Taahhüt / Montaj", bakim_servis: "Bakım & Servis", plc_hmi: "PLC / HMI Otomasyon",
+  diger: "Diğer",
 };
 
 export const FAALIYET_ETIKET = {

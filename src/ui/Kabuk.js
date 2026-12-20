@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Uygulama kabuğu: sol menü + üst bar + içerik alanı.
 // ESATLAS'taki "kart ızgarası ana sayfa" yerine kalıcı sol menü kullanıldı —
-// 18 modüllü bir ERP'de her modül için ana sayfaya dönmek pratik değil.
+// her sayfaya tek tıkla geçilir.
 // ─────────────────────────────────────────────────────────────────────────────
 import { useState } from "react";
 import { T } from "./theme";
@@ -20,37 +20,32 @@ export function Logo({ boyut = 30, renk = "#fff" }) {
 // Menü grupları — modül eklendikçe yalnızca burası güncellenir
 export const MENU = [
   { grup: "Genel", ogeler: [
-    { id: "dashboard", ad: "Panel",          ikon: "▦", modul: null },
+    { id: "dashboard",    ad: "Panel",               ikon: "▦", modul: null },
+    { id: "yapilacaklar", ad: "Yapılacaklar",        ikon: "✓", modul: "gorev" },
   ]},
   { grup: "Satış", ogeler: [
-    { id: "takip",     ad: "Müşteri Takip",  ikon: "◎", modul: "crm" },
-    { id: "teklifler", ad: "Teklifler",      ikon: "✎", modul: "satis" },
+    { id: "musteriler",   ad: "Müşteriler",          ikon: "◎", modul: "crm" },
   ]},
-  { grup: "Operasyon", ogeler: [
-    { id: "projeler",  ad: "Projeler",       ikon: "◈", modul: "proje" },
-    { id: "servis",    ad: "Servis & Bakım", ikon: "⚙", modul: "servis" },
-  ]},
-  { grup: "Tedarik Zinciri", ogeler: [
-    { id: "satinalma", ad: "Satın Alma",     ikon: "⇩", modul: "satinalma" },
-    { id: "depo",      ad: "Depo & Stok",    ikon: "▤", modul: "depo" },
+  { grup: "İş", ogeler: [
+    { id: "projeler",     ad: "Projeler",            ikon: "◈", modul: "proje" },
+    { id: "bilgi",        ad: "Teknik Bilgiler",     ikon: "❖", modul: "bilgi" },
   ]},
   { grup: "Ana Veri", ogeler: [
-    { id: "cariler",   ad: "Cari",                ikon: "◉", modul: "cari" },
-    { id: "malzeme",   ad: "Malzeme Kartları",    ikon: "◇", modul: "malzeme" },
-    { id: "bom",       ad: "Ürün Ağacı (BOM)",    ikon: "⑂", modul: "bom" },
-    { id: "ekipman",   ad: "Ekipman Parkı",       ikon: "▣", modul: "servis" },
+    { id: "cariler",      ad: "Cari",                ikon: "◉", modul: "cari" },
+    { id: "malzeme",      ad: "Malzeme Kartları",    ikon: "◇", modul: "malzeme" },
   ]},
   { grup: "Finans", ogeler: [
-    { id: "muhasebe",  ad: "Muhasebe",       ikon: "₺", modul: "muhasebe" },
-    { id: "maliyet",   ad: "Proje Maliyet",  ikon: "∑", modul: "maliyet" },
+    { id: "muhasebe",     ad: "Muhasebe",            ikon: "₺", modul: "muhasebe" },
+    { id: "malitablo",    ad: "6 Aylık Mali Tablo",  ikon: "▥", modul: "muhasebe" },
   ]},
   { grup: "Sistem", ogeler: [
-    { id: "ayarlar",   ad: "Ayarlar",        ikon: "⚒", modul: null },
+    { id: "ayarlar",      ad: "Ayarlar",             ikon: "⚒", modul: null },
   ]},
 ];
 
 export function Kabuk({ aktif, onGecis, yetkiVar, kullanici, onCikis, ustSag, children }) {
-  const [kapali, setKapali] = useState(false);
+  // Dar ekranda (telefon) menü daraltılmış başlar
+  const [kapali, setKapali] = useState(() => typeof window !== "undefined" && window.innerWidth < 760);
   const g = kapali ? 62 : 232;
 
   return (

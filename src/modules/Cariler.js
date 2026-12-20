@@ -231,7 +231,7 @@ export default function Cariler({ yetkiVar, goster, git }) {
                 <span style={{ flex: 1, color: T.renk.metinSoluk }}>
                   Müşteri Takip'ten aktarıldı — görüşme notları ve istekler orada.
                 </span>
-                {git && <Btn boyut="sm" onClick={() => git("takip", { leadId: adaylar[detay.id].id })}>
+                {git && <Btn boyut="sm" onClick={() => git("musteriler", { leadId: adaylar[detay.id].id })}>
                   Notları aç →</Btn>}
               </div>
             )}

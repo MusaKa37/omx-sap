@@ -5,44 +5,38 @@ import { Kabuk, Logo } from "./ui/Kabuk";
 import { T } from "./ui/theme";
 import { Btn, Giris, Alan, Kart, useBildirim } from "./ui/kit";
 
-import Panel     from "./modules/Panel";
-import Projeler  from "./modules/Projeler";
-import Cariler   from "./modules/Cariler";
-import Takip     from "./modules/Takip";
-import Malzeme   from "./modules/Malzeme";
-import Yapim     from "./modules/Yapim";
-import Depo      from "./modules/Depo";
-import SatinAlma from "./modules/SatinAlma";
-import Bom       from "./modules/Bom";
-import Servis    from "./modules/Servis";
-import Ekipman   from "./modules/Ekipman";
-import Teklif    from "./modules/Teklif";
-import Maliyet   from "./modules/Maliyet";
-import Muhasebe  from "./modules/Muhasebe";
-import Ayarlar   from "./modules/Ayarlar";
+import Panel        from "./modules/Panel";
+import Yapilacaklar from "./modules/Yapilacaklar";
+import Musteriler   from "./modules/Musteriler";
+import Projeler     from "./modules/Projeler";
+import TeknikBilgi  from "./modules/TeknikBilgi";
+import Cariler      from "./modules/Cariler";
+import Malzeme      from "./modules/Malzeme";
+import Muhasebe     from "./modules/Muhasebe";
+import MaliTablo    from "./modules/MaliTablo";
+import Ayarlar      from "./modules/Ayarlar";
+import Yapim        from "./modules/Yapim";
 
 const MODULLER = {
-  dashboard: Panel,
-  projeler:  Projeler,
-  cariler:   Cariler,
-  takip:     Takip,
-  malzeme:   Malzeme,
-  depo:      Depo,
-  satinalma: SatinAlma,
-  bom:       Bom,
-  servis:    Servis,
-  ekipman:   Ekipman,
-  teklifler: Teklif,
-  maliyet:   Maliyet,
-  muhasebe:  Muhasebe,
-  ayarlar:   Ayarlar,
+  dashboard:    Panel,
+  yapilacaklar: Yapilacaklar,
+  musteriler:   Musteriler,
+  takip:        Musteriler,   // eski bağlantılar için
+  projeler:     Projeler,
+  bilgi:        TeknikBilgi,
+  cariler:      Cariler,
+  malzeme:      Malzeme,
+  muhasebe:     Muhasebe,
+  malitablo:    MaliTablo,
+  ayarlar:      Ayarlar,
 };
 
 export default function App() {
   const [oturum, setOturum]   = useState(null);
   const [profil, setProfil]   = useState(null);   // app_users kaydı + rol
   const [yetkiler, setYetki]  = useState({});     // { modul: {goruntule, ekle, ...} }
-  const [sayfa, setSayfa]     = useState("dashboard");
+  // Sayfa adres çubuğunda (#musteriler) tutulur: yenileyince aynı sayfa açılır, geri tuşu çalışır
+  const [sayfa, setSayfa]     = useState(() => hashSayfa() || "dashboard");
   const [param, setParam]     = useState(null);   // sayfaya geçerken taşınan seçim (ör. { leadId })
   const [hazir, setHazir]     = useState(false);
   const [giris, setGiris]     = useState({ email: "", sifre: "", hata: "", bekle: false });
@@ -97,7 +91,16 @@ export default function App() {
   }
 
   // Sayfa geçişi: isteğe bağlı parametreyle (Cari → Müşteri Takip kaydı gibi)
-  const git = useCallback((s, p = null) => { setParam(p); setSayfa(s); }, []);
+  const git = useCallback((s, p = null) => {
+    setParam(p); setSayfa(s);
+    if (window.location.hash !== "#" + s) window.history.pushState(null, "", "#" + s);
+  }, []);
+
+  useEffect(() => {
+    const h = () => { const s = hashSayfa(); if (s) { setParam(null); setSayfa(s); } };
+    window.addEventListener("popstate", h);
+    return () => window.removeEventListener("popstate", h);
+  }, []);
 
   async function cikisYap() {
     await signOut();
@@ -154,6 +157,11 @@ REACT_APP_SB_KEY=sb_publishable_...`}
   );
 }
 
+function hashSayfa() {
+  const s = decodeURIComponent(window.location.hash.slice(1));
+  return MODULLER[s] ? s : null;
+}
+
 function KurulumAdimi({ baslik, children }) {
   return (
     <div style={{ borderLeft: `2px solid ${T.renk.marka}`, paddingLeft: 13, marginBottom: 14 }}>
@@ -182,16 +190,16 @@ function GirisEkrani({ giris, setGiris, onGiris }) {
           <Logo boyut={38} />
           <div>
             <div style={{ fontWeight: 750, fontSize: 19, letterSpacing: ".08em" }}>OMX</div>
-            <div style={{ fontSize: 10.5, color: "#93c5fd", letterSpacing: ".12em", textTransform: "uppercase" }}>Proje Yönetim Sistemi</div>
+            <div style={{ fontSize: 10.5, color: "#93c5fd", letterSpacing: ".12em", textTransform: "uppercase" }}>İş Yönetim Sistemi</div>
           </div>
         </div>
         <div style={{ maxWidth: 460 }}>
           <h2 style={{ fontSize: 30, fontWeight: 620, lineHeight: 1.25, margin: "0 0 16px", letterSpacing: "-.02em" }}>
-            Teklif verdiğiniz andan garanti bitene kadar<br />tek sistem.
+            İlk görüşmeden faturaya kadar<br />tek sistem.
           </h2>
           <p style={{ fontSize: 14.5, color: "#bfdbfe", lineHeight: 1.75, margin: 0 }}>
-            Müşteri takip · Proje · BOM · Satın alma · Depo · Servis · Maliyet.
-            Her harcama otomatik olarak projeye düşer; kârı tahmin etmezsiniz, görürsünüz.
+            Müşteriler · Projeler · Yapılacaklar · Teknik bilgi · Cari · Muhasebe · Nakit planı.
+            Küçük ekip için sade, her işin tek bir yeri olan sistem.
           </p>
         </div>
         <div style={{ fontSize: 11.5, color: "#64748b" }}>© {new Date().getFullYear()} OMX</div>
@@ -209,7 +217,7 @@ function GirisEkrani({ giris, setGiris, onGiris }) {
               <Giris type="email" value={giris.email} autoComplete="username"
                 onChange={e => setGiris(g => ({ ...g, email: e.target.value }))}
                 onKeyDown={e => e.key === "Enter" && onGiris()}
-                placeholder="ad.soyad@omx.com.tr" />
+                placeholder="ad.soyad@firma.com" />
             </Alan>
             <Alan etiket="Şifre">
               <Giris type="password" value={giris.sifre} autoComplete="current-password"

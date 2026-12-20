@@ -16,14 +16,14 @@ const DURUMLAR = ["teklif", "onay_bekliyor", "devam", "beklemede", "tamamlandi",
 const CURLAR = [["TRY", "₺ TL"], ["EUR", "€ EUR"], ["USD", "$ USD"], ["GBP", "£ GBP"]];
 
 const BOS_PROJE = {
-  proje_kodu: "", proje_adi: "", musteri_id: "", tip: "muhendislik", durum: "teklif",
+  proje_kodu: "", proje_adi: "", musteri_id: "", tip: "elektronik_tasarim", durum: "teklif",
   sorumlu_id: "", saha_adi: "", saha_adres: "", baslangic: bugun(), termin: "",
   sozlesme_no: "", sozlesme_bedeli: "", cur: "TRY",
   butce_malzeme: "", butce_iscilik: "", butce_taseron: "", butce_diger: "",
   ilerleme_yuzde: 0, aciklama: "",
 };
 
-export default function Projeler({ profil, yetkiVar, goster }) {
+export default function Projeler({ profil, yetkiVar, goster, param }) {
   const [liste, setListe]   = useState([]);
   const [ozetler, setOzet]  = useState({});     // v_project_summary id → satır
   const [musteriler, setMus] = useState([]);
@@ -86,11 +86,18 @@ export default function Projeler({ profil, yetkiVar, goster }) {
   }, [liste]);
 
   // ── Kaydetme ──────────────────────────────────────────────────────────────
-  async function yeniAc() {
+  async function yeniAc(on = {}) {
     let kod = "";
-    try { kod = await nextDocNo("OMX"); } catch { kod = `OMX-${new Date().getFullYear()}-`; }
-    setForm({ ...BOS_PROJE, proje_kodu: kod, sorumlu_id: profil?.id || "" });
+    try { kod = await nextDocNo("PRJ"); } catch { kod = `PRJ-${new Date().getFullYear()}-`; }
+    setForm({ ...BOS_PROJE, proje_kodu: kod, sorumlu_id: profil?.id || "", ...on });
   }
+
+  // Başka sayfadan gelindiyse: belirli proje (Yapılacaklar, Teknik Bilgi) veya
+  // kazanılan müşteri için yeni proje (Müşteriler sayfası)
+  useEffect(() => {
+    if (param?.projeId) setSecili(param.projeId);
+    if (param?.yeni && yazabilir) yeniAc(param.yeni);
+  }, [param]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function kaydet() {
     if (!form.proje_adi.trim()) return goster("Proje adı zorunlu.", "hata");
@@ -140,7 +147,25 @@ export default function Projeler({ profil, yetkiVar, goster }) {
   }
 
   // ── Detay ekranı ──────────────────────────────────────────────────────────
+  const formModal = (
+    <>
+      <Modal acik={!!form} onKapat={() => setForm(null)} genislik={860}
+        baslik={form?.id ? "Projeyi Düzenle" : "Yeni Proje"}
+        aciklama={form?.id ? form.proje_kodu : "Proje kodu otomatik üretildi, dilerseniz değiştirin"}
+        altBar={<>
+          <Btn onClick={() => setForm(null)}>Vazgeç</Btn>
+          <Btn tur="birincil" onClick={kaydet} disabled={kaydediyor}>
+            {kaydediyor ? "Kaydediliyor…" : "Kaydet"}</Btn>
+        </>}>
+        {form && <ProjeFormu form={form} setForm={setForm} musteriler={musteriler} kullanicilar={kullanicilar} />}
+      </Modal>
+
+    </>
+  );
+
   if (secili) return (
+    <>
+    {formModal}
     <ProjeDetay projeId={secili} ozet={ozetler[secili]} profil={profil}
       yetkiVar={yetkiVar} goster={goster} kullanicilar={kullanicilar}
       onGeri={() => { setSecili(null); yukle(); }}
@@ -148,12 +173,13 @@ export default function Projeler({ profil, yetkiVar, goster }) {
         ...BOS_PROJE, ...p,
         musteri_id: p.musteri_id || "", sorumlu_id: p.sorumlu_id || "",
       })} />
+    </>
   );
 
   return (
     <>
       <Baslik ust="Operasyon" aciklama="Teklif aşamasından garanti bitimine kadar tüm projeler"
-        sag={yazabilir && <Btn tur="birincil" onClick={yeniAc} ikon="＋">Yeni Proje</Btn>}>
+        sag={yazabilir && <Btn tur="birincil" onClick={() => yeniAc()} ikon="＋">Yeni Proje</Btn>}>
         Projeler
       </Baslik>
 
@@ -191,8 +217,8 @@ export default function Projeler({ profil, yetkiVar, goster }) {
         bosMesaj={ara || fDurum || fTip ? "Filtreye uyan proje yok" : "Henüz proje oluşturulmadı"}
         sutunlar={[
           { anahtar: "proje_kodu", baslik: "Kod", genislik: 132,
-            render: r => <b style={{ color: T.renk.marka }}>{r.proje_kodu}</b> },
-          { anahtar: "proje_adi", baslik: "Proje",
+            render: r => <b style={{ color: T.renk.marka, whiteSpace: "nowrap" }}>{r.proje_kodu}</b> },
+          { anahtar: "proje_adi", baslik: "Proje", genislik: 260,
             render: r => (
               <div>
                 <div style={{ fontWeight: 550 }}>{r.proje_adi}</div>
@@ -231,17 +257,7 @@ export default function Projeler({ profil, yetkiVar, goster }) {
               style={{ border: "none", background: "none", cursor: "pointer", color: T.renk.hata, fontSize: 15 }}>×</button> }] : []),
         ]} />
 
-      {/* PROJE FORMU */}
-      <Modal acik={!!form} onKapat={() => setForm(null)} genislik={860}
-        baslik={form?.id ? "Projeyi Düzenle" : "Yeni Proje"}
-        aciklama={form?.id ? form.proje_kodu : "Proje kodu otomatik üretildi, dilerseniz değiştirin"}
-        altBar={<>
-          <Btn onClick={() => setForm(null)}>Vazgeç</Btn>
-          <Btn tur="birincil" onClick={kaydet} disabled={kaydediyor}>
-            {kaydediyor ? "Kaydediliyor…" : "Kaydet"}</Btn>
-        </>}>
-        {form && <ProjeFormu form={form} setForm={setForm} musteriler={musteriler} kullanicilar={kullanicilar} />}
-      </Modal>
+      {formModal}
 
       <OnayModal acik={!!silinecek} tehlike onHayir={() => setSil(null)} onEvet={sil}
         baslik="Proje silinsin mi?"
@@ -261,11 +277,11 @@ function ProjeFormu({ form, setForm, musteriler, kullanicilar }) {
       <Bolum baslik="Tanım">
         <Satir>
           <Alan etiket="Proje Kodu" zorunlu genislik="180px">
-            <Giris value={form.proje_kodu} onChange={e => d("proje_kodu", e.target.value)} placeholder="OMX-2026-0001" />
+            <Giris value={form.proje_kodu} onChange={e => d("proje_kodu", e.target.value)} placeholder="PRJ-2026-0001" />
           </Alan>
           <Alan etiket="Proje Adı" zorunlu genislik="320px">
             <Giris value={form.proje_adi} onChange={e => d("proje_adi", e.target.value)}
-              placeholder="Örn. Çimento Fabrikası Paketleme Hattı Otomasyonu" />
+              placeholder="Örn. Motor sürücü kartı tasarımı ve 50 adet üretim" />
           </Alan>
         </Satir>
         <Satir>

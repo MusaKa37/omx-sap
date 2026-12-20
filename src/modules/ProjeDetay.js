@@ -156,7 +156,7 @@ function Ozet({ proje, ozetV, gorevler, butce }) {
   const gercekSaat = gorevler.reduce((t, g) => t + Number(g.gercek_saat || 0), 0);
 
   return (
-    <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))" }}>
+    <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))" }}>
       <Kart>
         <BolumAd>Bütçe ↔ Gerçekleşen</BolumAd>
         {kalemler.map(([ad, b, g]) => {

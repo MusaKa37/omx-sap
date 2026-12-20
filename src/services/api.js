@@ -102,6 +102,7 @@ function buildQuery(q = {}) {
   Object.entries(q.neq || {}).forEach(([k, v]) => p.append(k, `neq.${v}`));
   Object.entries(q.gte || {}).forEach(([k, v]) => v && p.append(k, `gte.${v}`));
   Object.entries(q.lte || {}).forEach(([k, v]) => v && p.append(k, `lte.${v}`));
+  Object.entries(q.lt || {}).forEach(([k, v]) => v && p.append(k, `lt.${v}`));
   Object.entries(q.in || {}).forEach(([k, v]) => v?.length && p.append(k, `in.(${v.join(",")})`));
   Object.entries(q.ilike || {}).forEach(([k, v]) => v && p.append(k, `ilike.*${sanitize(v)}*`));
   if (q.or) p.set("or", q.or);

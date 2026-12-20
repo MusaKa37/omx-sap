@@ -139,6 +139,8 @@ function satirIciOge(tur, m, ctx, key) {
 
 // ── Blok işleyici ───────────────────────────────────────────────────────────
 const LISTE = /^(\s*)([-*+]|\d+[.)])\s+(?:\[( |x|X)\]\s+)?(.*)$/;
+const TABLO_SATIR = /^\s*\|.*\|\s*$/;
+const TABLO_AYIRICI = /^\s*\|(\s*:?-{2,}:?\s*\|)+\s*$/;
 
 /**
  * Markdown'ı React öğelerine çevirir.
@@ -191,6 +193,25 @@ export function Markdown({ metin, ctx = {}, bosMetin = "Boş not. Düzenlemek i�
         borderLeft: `3px solid ${MOR}`, background: "#faf7ff", color: T.renk.metinSoluk, borderRadius: "0 6px 6px 0" }}>
         {ic.map((s, k) => <div key={k}>{satirIci(s, ctx, `q${k}`)}</div>)}
       </blockquote>);
+      continue;
+    }
+    // Tablo: | a | b | satırı + |---|---| ayırıcı
+    if (TABLO_SATIR.test(l) && i + 1 < satirlar.length && TABLO_AYIRICI.test(satirlar[i + 1])) {
+      const hucre = s => s.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
+      const bas = hucre(l); i += 2;
+      const govde = [];
+      while (i < satirlar.length && TABLO_SATIR.test(satirlar[i])) govde.push(hucre(satirlar[i++]));
+      const td = { border: `1px solid ${T.renk.cizgi}`, padding: "6px 10px", textAlign: "left", verticalAlign: "top" };
+      bloklar.push(
+        <div key={yeniKey()} style={{ overflowX: "auto", margin: "10px 0" }}>
+          <table style={{ borderCollapse: "collapse", fontSize: 13, minWidth: "50%" }}>
+            <thead><tr>{bas.map((h, k) => <th key={k} style={{ ...td, background: "#f8fafc", fontWeight: 650 }}>
+              {satirIci(h, ctx, `th${k}`)}</th>)}</tr></thead>
+            <tbody>{govde.map((r, ri) => <tr key={ri}>{bas.map((_, k) => <td key={k} style={td}>
+              {satirIci(r[k] || "", ctx, `td${ri}-${k}`)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      );
       continue;
     }
     // Liste (madde, numaralı, görev)

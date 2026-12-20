@@ -17,6 +17,6 @@ export const STORAGE_BUCKET = "omx-files";
 
 export const APP = {
   ad: "OMX",
-  altAd: "Proje Yönetim Sistemi",
+  altAd: "İş Yönetim Sistemi",
   surum: "0.1.0",
 };
