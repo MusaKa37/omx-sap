@@ -65,7 +65,7 @@ export default function TeknikBilgi({ profil, yetkiVar, goster, git, param }) {
   }, [goster, yetkiVar]);
 
   useEffect(() => { yukle(); }, [yukle]);
-  useEffect(() => { if (param?.makaleId) setSeciliId(param.makaleId); }, [param]);
+  useEffect(() => { if (param?.makaleId) setSeciliId(param.makaleId); if (param?.yeni) setYeni(true); }, [param]);
 
   const projeAd = useMemo(() => Object.fromEntries(projeler.map(p => [p.id, `${p.proje_kodu} · ${p.proje_adi}`])), [projeler]);
   const malzAd = useMemo(() => Object.fromEntries(malzemeler.map(m => [m.id, `${m.malzeme_kodu} · ${m.malzeme_adi}`])), [malzemeler]);

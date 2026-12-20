@@ -69,7 +69,8 @@ export default function Ayarlar({ profil, yetkiVar, goster }) {
     try {
       await api.update("app_users", f.id, {
         ad_soyad: f.ad_soyad?.trim() || null,
-        role_id: f.role_id ? Number(f.role_id) : null,
+        // Kendi rolünü düşürüp sistemden kilitlenmeyi önle: kendi kaydında rol gönderilmez.
+        ...(f.id === profil?.id ? {} : { role_id: f.role_id ? Number(f.role_id) : null }),
         departman: f.departman || null, telefon: f.telefon || null,
         aktif: !!f.aktif,
       });
@@ -356,9 +357,11 @@ export default function Ayarlar({ profil, yetkiVar, goster }) {
                   onChange={e => setKulForm(f => ({ ...f, ad_soyad: e.target.value }))} />
               </Alan>
               <Alan etiket="Rol" zorunlu genislik="220px">
-                <Secim value={kulForm.role_id} bos="Rol seçin"
+                <Secim value={kulForm.role_id} bos="Rol seçin" disabled={kulForm.id === profil?.id}
                   secenekler={roller.map(r => [r.id, r.ad])}
                   onChange={e => setKulForm(f => ({ ...f, role_id: e.target.value }))} />
+                {kulForm.id === profil?.id && <div style={{ fontSize: 11.5, color: T.renk.metinPasif, marginTop: 4 }}>
+                  Kendi rolünü değiştiremezsin (kendini kilitlememen için). Başka bir yönetici değiştirebilir.</div>}
               </Alan>
             </Satir>
             <Satir>
@@ -376,7 +379,7 @@ export default function Ayarlar({ profil, yetkiVar, goster }) {
                 onChange={e => setKulForm(f => ({ ...f, aktif: e.target.checked }))} />
               Kullanıcı aktif (pasif kullanıcı hiçbir veriye erişemez)
             </label>
-            <div style={{ fontSize: 12.5, color: T.renk.metinPasif, background: "#f8fafc",
+            <div style={{ fontSize: 12.5, color: T.renk.metinPasif, background: "#faf9f6",
               padding: "11px 14px", borderRadius: 9 }}>
               Şifre sıfırlama Supabase → Authentication ekranından yapılır. Kullanıcı kendi
               şifresini bu ekranın sağ üstündeki “Şifremi Değiştir” ile değiştirebilir.
@@ -446,7 +449,7 @@ export default function Ayarlar({ profil, yetkiVar, goster }) {
 }
 
 const bh = {
-  padding: "10px 14px", background: "#f8fafc", borderBottom: `1px solid ${T.renk.cizgi}`,
+  padding: "10px 14px", background: "#faf9f6", borderBottom: `1px solid ${T.renk.cizgi}`,
   fontSize: 10.5, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase",
   color: T.renk.metinSoluk,
 };

@@ -356,7 +356,7 @@ function ProjeFormu({ form, setForm, musteriler, kullanicilar }) {
             <Giris value={form.butce_diger} onChange={e => d("butce_diger", e.target.value)} placeholder="0,00" />
           </Alan>
         </Satir>
-        <div style={{ fontSize: 12.5, color: T.renk.metinSoluk, background: "#f8fafc",
+        <div style={{ fontSize: 12.5, color: T.renk.metinSoluk, background: "#faf9f6",
           padding: "9px 13px", borderRadius: 8, display: "flex", justifyContent: "space-between" }}>
           <span>Toplam bütçe</span>
           <b style={{ color: T.renk.metin }}>{fmtPara(butceToplam, form.cur)}</b>

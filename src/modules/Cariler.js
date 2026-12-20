@@ -165,7 +165,7 @@ export default function Cariler({ yetkiVar, goster, git }) {
           : <Olcum etiket="Taşeron" deger={sayilar.taseron} ikon="⚒" />}
         <Olcum etiket="Hem Müşteri Hem Tedarikçi" deger={sayilar.ikisi} ikon="⇄"
           renk={T.renk.mor} zemin={T.renk.morAcik} />
-        <Olcum etiket="Pasif" deger={sayilar.pasif} ikon="◌" renk={T.renk.metinPasif} zemin="#f1f5f9" />
+        <Olcum etiket="Pasif" deger={sayilar.pasif} ikon="◌" renk={T.renk.metinPasif} zemin="#f0eee8" />
       </div>
 
       <Kart pad={13} style={{ marginBottom: 14 }}>
@@ -256,7 +256,7 @@ export default function Cariler({ yetkiVar, goster, git }) {
                   color: T.renk.metinPasif, marginBottom: 8 }}>Cari Bakiye</div>
                 {Object.entries(bakiye[detay.id]).map(([cur, v]) => (
                   <div key={cur} style={{ display: "flex", justifyContent: "space-between",
-                    padding: "8px 12px", background: "#f8fafc", borderRadius: 8, marginBottom: 5, fontSize: 13 }}>
+                    padding: "8px 12px", background: "#faf9f6", borderRadius: 8, marginBottom: 5, fontSize: 13 }}>
                     <span>{cur}</span>
                     <span>
                       <span style={{ color: T.renk.basari }}>Alacak {fmtPara(v.alacak, cur)}</span>
@@ -271,7 +271,7 @@ export default function Cariler({ yetkiVar, goster, git }) {
             )}
             {detay.notlar && (
               <div style={{ marginTop: 14, fontSize: 13, color: T.renk.metinSoluk,
-                background: "#f8fafc", padding: 12, borderRadius: 8, whiteSpace: "pre-wrap" }}>{detay.notlar}</div>
+                background: "#faf9f6", padding: 12, borderRadius: 8, whiteSpace: "pre-wrap" }}>{detay.notlar}</div>
             )}
           </div>
         )}

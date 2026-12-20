@@ -244,7 +244,7 @@ export default function MaliTablo({ yetkiVar, goster }) {
           <div style={{ overflowX: "auto", border: `1px solid ${T.renk.cizgi}`, borderRadius: T.r.lg, background: "#fff" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, minWidth: 980 }}>
               <thead>
-                <tr style={{ background: "#f8fafc" }}>
+                <tr style={{ background: "#faf9f6" }}>
                   <th style={th("left", 260)}>Kalem</th>
                   <th style={th("right", 110)}>Aylık baz</th>
                   {basliklar.map(b => <th key={b.bas} style={th("right", 96)}>{b.ad}</th>)}
@@ -257,7 +257,7 @@ export default function MaliTablo({ yetkiVar, goster }) {
                   const toplamSatir = { gelir: h.gelir, personel: h.personel, isletme: h.isletme, tek_seferlik: h.tekSefer }[bolum];
                   return [
                     <tr key={bolum + "_b"}>
-                      <td colSpan={9} style={{ padding: "10px 12px 6px", background: "#fbfcfd", borderTop: `1px solid ${T.renk.cizgi}` }}>
+                      <td colSpan={9} style={{ padding: "10px 12px 6px", background: "#fbfaf7", borderTop: `1px solid ${T.renk.cizgi}` }}>
                         <b style={{ fontSize: 12, letterSpacing: ".05em", textTransform: "uppercase", color: T.renk.metinSoluk }}>{ad}</b>
                         <span style={{ fontSize: 11.5, color: T.renk.metinPasif, marginLeft: 10 }}>{ipucu}</span>
                         {ekleyebilir && <button onClick={() => setForm({ ...BOS_SATIR, bolum, artis: bolum === "isletme", kisi: 1 })}
@@ -293,7 +293,7 @@ export default function MaliTablo({ yetkiVar, goster }) {
                           {AYLAR.map((ay, i) => {
                             const elle = hucreler[s.id]?.[ay] != null;
                             return (
-                              <td key={ay} style={{ ...td("right"), background: elle ? "#f5f8ff" : undefined }}>
+                              <td key={ay} style={{ ...td("right"), background: elle ? "#f3faf8" : undefined }}>
                                 <TutarHucre deger={pasif ? 0 : (d ? d[i] : 0)} salt={!duzenleyebilir || pasif} elle={elle}
                                   onKaydet={m => hucreKaydet(s, ay, m)} temizlenebilir />
                               </td>
@@ -313,7 +313,7 @@ export default function MaliTablo({ yetkiVar, goster }) {
                       degerler={bolum === "personel" ? h.personel.map((v, i) => v + h.bagkur[i]) : toplamSatir} />,
                   ];
                 })}
-                <tr><td colSpan={9} style={{ padding: "12px 12px 6px", background: "#fbfcfd", borderTop: `2px solid ${T.renk.cizgiKoyu}` }}>
+                <tr><td colSpan={9} style={{ padding: "12px 12px 6px", background: "#fbfaf7", borderTop: `2px solid ${T.renk.cizgiKoyu}` }}>
                   <b style={{ fontSize: 12, letterSpacing: ".05em", textTransform: "uppercase", color: T.renk.metinSoluk }}>Sonuç</b></td></tr>
                 <ToplamSatir ad="Toplam gelir" degerler={h.gelir} renk={T.renk.basari} />
                 <ToplamSatir ad="Toplam nakit çıkışı" degerler={h.gider} renk={T.renk.hata} />
@@ -345,7 +345,7 @@ export default function MaliTablo({ yetkiVar, goster }) {
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: T.yazi.sm }}>
                       <span>{ad}</span><b>{fmtPara(v, "TRY", 0)}</b>
                     </div>
-                    <div style={{ height: 7, background: "#eef2f6", borderRadius: 4, marginTop: 4 }}>
+                    <div style={{ height: 7, background: "#ebe8e0", borderRadius: 4, marginTop: 4 }}>
                       <div style={{ width: `${pay * 100}%`, height: "100%", background: T.renk.marka, borderRadius: 4 }} />
                     </div>
                   </div>
@@ -372,7 +372,7 @@ export default function MaliTablo({ yetkiVar, goster }) {
           </p>
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, minWidth: 820 }}>
-              <thead><tr style={{ background: "#f8fafc" }}>
+              <thead><tr style={{ background: "#faf9f6" }}>
                 <th style={th("left", 200)}> </th>
                 {basliklar.map(b => <th key={b.bas} style={th("right")}>{b.ad}</th>)}
                 <th style={th("right")}>Toplam</th>
@@ -500,7 +500,7 @@ function ToplamSatir({ ad, degerler, renk, isaretli, toplamYok, vurgu }) {
   const top = degerler.reduce((t, v) => t + v, 0);
   const rnk = v => (isaretli ? (v < 0 ? T.renk.hata : T.renk.basari) : renk || T.renk.metin);
   return (
-    <tr style={{ background: "#f8fafc", fontWeight: 650 }}>
+    <tr style={{ background: "#faf9f6", fontWeight: 650 }}>
       <td style={td("left")}>{ad}</td>
       <td style={td("right")} />
       {degerler.map((v, i) => (

@@ -116,7 +116,7 @@ export default function Panel({ profil, yetkiVar, goster, git }) {
         Panel
       </Baslik>
 
-      <div style={{ display: "grid", gap: 12, marginBottom: 20, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+      <div style={{ display: "grid", gap: 12, marginBottom: 20, gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" }}>
         {yetkiVar("gorev") && <Olcum etiket="Bugünkü işler" deger={isler.length} ikon="✓"
           renk={d.gecikmis.length ? T.renk.hata : T.renk.marka} zemin={d.gecikmis.length ? T.renk.hataAcik : T.renk.markaAcik}
           alt={d.gecikmis.length ? `${d.gecikmis.length} tanesi gecikmiş` : `${d.yaklasan.length} iş yaklaşıyor`} />}
@@ -270,7 +270,7 @@ function KartBaslik({ baslik, sayi, onGit }) {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ fontSize: 14, fontWeight: 640 }}>{baslik}</span>
         {sayi != null && <span style={{ fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 999,
-          background: "#f1f5f9", color: T.renk.metinSoluk }}>{sayi}</span>}
+          background: "#f0eee8", color: T.renk.metinSoluk }}>{sayi}</span>}
       </div>
       <button onClick={onGit} style={{ border: "none", background: "none", cursor: "pointer",
         fontSize: 12, color: T.renk.marka, fontWeight: 600 }}>Aç →</button>

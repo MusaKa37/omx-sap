@@ -17,7 +17,7 @@ export const KATEGORI = [["genel", "Genel"], ["musteri", "Müşteri"], ["proje",
   ["yasal", "Yasal"], ["mali", "Mali"], ["teknik", "Teknik"]];
 const KAT_AD = Object.fromEntries(KATEGORI);
 const KAT_RENK = {
-  genel: [T.renk.metinSoluk, "#f1f5f9"], musteri: [T.renk.marka, T.renk.markaAcik],
+  genel: [T.renk.metinSoluk, "#f0eee8"], musteri: [T.renk.marka, T.renk.markaAcik],
   proje: [T.renk.mor, T.renk.morAcik], yasal: [T.renk.hata, T.renk.hataAcik],
   mali: [T.renk.basari, T.renk.basariAcik], teknik: [T.renk.bilgi, T.renk.bilgiAcik],
 };
@@ -377,7 +377,7 @@ function GorevListesi({ liste, ad, bugun, onTikla, onDurum, onErtele, git }) {
         ].filter(Boolean);
         return (
           <div key={g.id} style={{ display: "flex", gap: 12, alignItems: "center", padding: "10px 14px",
-            borderTop: i ? `1px solid ${T.renk.cizgi}` : "none", background: bitti ? "#fafbfc" : "#fff" }}>
+            borderTop: i ? `1px solid ${T.renk.cizgi}` : "none", background: bitti ? "#fbfaf7" : "#fff" }}>
             <button onClick={() => onDurum(g)} title={bitti ? "Geri al" : "Tamamla"}
               style={{ width: 20, height: 20, borderRadius: 10, flexShrink: 0, cursor: "pointer",
                 border: `2px solid ${bitti ? T.renk.basari : g.oncelik === "yuksek" ? T.renk.hata : T.renk.cizgiKoyu}`,

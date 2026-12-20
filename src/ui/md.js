@@ -99,7 +99,7 @@ function satirIci(metin, ctx, onEk = "i") {
 function satirIciOge(tur, m, ctx, key) {
   switch (tur) {
     case "kod":
-      return <code key={key} style={{ background: "#f1f5f9", padding: "1px 5px", borderRadius: 4,
+      return <code key={key} style={{ background: "#f0eee8", padding: "1px 5px", borderRadius: 4,
         fontSize: "0.9em", fontFamily: "ui-monospace, Consolas, monospace", color: "#be185d" }}>{m[1]}</code>;
     case "wiki": {
       const hedef = m[1].trim();
@@ -205,7 +205,7 @@ export function Markdown({ metin, ctx = {}, bosMetin = "Boş not. Düzenlemek i�
       bloklar.push(
         <div key={yeniKey()} style={{ overflowX: "auto", margin: "10px 0" }}>
           <table style={{ borderCollapse: "collapse", fontSize: 13, minWidth: "50%" }}>
-            <thead><tr>{bas.map((h, k) => <th key={k} style={{ ...td, background: "#f8fafc", fontWeight: 650 }}>
+            <thead><tr>{bas.map((h, k) => <th key={k} style={{ ...td, background: "#faf9f6", fontWeight: 650 }}>
               {satirIci(h, ctx, `th${k}`)}</th>)}</tr></thead>
             <tbody>{govde.map((r, ri) => <tr key={ri}>{bas.map((_, k) => <td key={k} style={td}>
               {satirIci(r[k] || "", ctx, `td${ri}-${k}`)}</td>)}</tr>)}</tbody>

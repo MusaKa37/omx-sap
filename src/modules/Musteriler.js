@@ -8,12 +8,14 @@
 //
 // Kazanıldı → lead_cariye_aktar() Cari'de müşteri kartı açar, ardından proje
 // açmak tek tık. Kaybedildi → silinmez, kayıp nedeniyle saklanır.
+// Sil: potansiyel (crm.sil) notlarıyla; müşteri (cari.sil) Cari kartıyla birlikte.
+// Projesi / faturası olan müşteri silinemez (FK) → "listeden kaldır" (aktif=false).
 // ─────────────────────────────────────────────────────────────────────────────
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { api, logAudit } from "../services/api";
 import { T, CUR_SEMBOL } from "../ui/theme";
 import { Baslik, Btn, Olcum, Tablo, Rozet, Modal, Alan, Giris, Secim, Satir, Arama, Sekmeler,
-         fmtPara, fmtTarih, parseSayi, bugun, eslesir } from "../ui/kit";
+         OnayModal, fmtPara, fmtTarih, parseSayi, bugun, eslesir } from "../ui/kit";
 import Takip from "./Takip";
 
 export const ASAMALAR = [
@@ -48,10 +50,13 @@ export default function Musteriler(props) {
   const [notParam, setNotParam] = useState(null);
   const [surukle, setSurukle] = useState(null);
   const [bekle, setBekle] = useState(false);
+  const [silinecek, setSilinecek] = useState(null); // { tur: "musteri"|"potansiyel", ad, lead, c, bagli }
 
   const ekleyebilir = yetkiVar("crm", "ekle");
   const duzenleyebilir = yetkiVar("crm", "duzenle");
   const aktarabilir = duzenleyebilir && yetkiVar("cari", "ekle");
+  const leadSilebilir = yetkiVar("crm", "sil");
+  const cariSilebilir = yetkiVar("cari", "sil");
 
   const yukle = useCallback(async () => {
     setYuk(true);
@@ -72,7 +77,10 @@ export default function Musteriler(props) {
 
   useEffect(() => { yukle(); }, [yukle]);
   // Başka sayfadan belirli bir adayın notuna gelindiyse
-  useEffect(() => { if (param?.leadId) { setNotParam({ leadId: param.leadId }); setSekme("notlar"); } }, [param]);
+  useEffect(() => {
+    if (param?.leadId) { setNotParam({ leadId: param.leadId }); setSekme("notlar"); }
+    if (param?.yeniAday) setForm({ ...BOS });
+  }, [param]);
 
   const aktifler = useMemo(() => adaylar.filter(aktifMi).filter(l =>
     !ara || eslesir(`${l.ad} ${l.yetkili || ""} ${l.il || ""} ${l.sonraki_adim || ""}`, ara)), [adaylar, ara]);
@@ -143,6 +151,51 @@ export default function Musteriler(props) {
     catch (e) { goster(e.message, "hata"); }
   }
 
+  // RLS izin vermezse PostgREST DELETE'i hatasız 0 satırla döner → kaydın gerçekten gittiğini doğrula.
+  async function gercektenSil(tablo, id) {
+    await api.remove(tablo, id);
+    const kalan = await api.list(tablo, { select: "id", eq: { id }, limit: 1 }).catch(() => []);
+    if (kalan.length) throw new Error("Silme yetkin yok (rol izinlerine bak).");
+  }
+
+  async function sil() {
+    const s = silinecek; setSilinecek(null); setBekle(true);
+    try {
+      if (s.tur === "musteri") {
+        if (s.bagli) {
+          await api.update("companies", s.c.id, { aktif: false });
+          logAudit({ tablo: "companies", kayit_id: s.c.id, islem: "update", aciklama: `listeden kaldırıldı: ${s.ad}` });
+          goster(`${s.ad} listeden kaldırıldı (projesi/hareketi olduğu için kart arşivde saklanıyor).`);
+        } else {
+          await gercektenSil("companies", s.c.id);
+          if (s.lead && leadSilebilir) await gercektenSil("leads", s.lead.id).catch(() => {});
+          logAudit({ tablo: "companies", kayit_id: s.c.id, islem: "delete", aciklama: `silindi: ${s.ad}` });
+          goster(`${s.ad} silindi.`);
+        }
+      } else {
+        await gercektenSil("leads", s.lead.id);
+        logAudit({ tablo: "leads", kayit_id: s.lead.id, islem: "delete", aciklama: `silindi: ${s.ad}` });
+        goster(`${s.ad} silindi.`);
+      }
+      setForm(null); await yukle();
+    } catch (e) {
+      if (s.tur === "musteri" && /23503|foreign|ilişkili/i.test(e.message)) {
+        // Faturası / hareketi var: veri kaybolmasın diye silmek yerine listeden kaldır.
+        try {
+          await api.update("companies", s.c.id, { aktif: false });
+          goster(`${s.ad} muhasebe kayıtları olduğu için silinmedi, listeden kaldırıldı.`);
+          await yukle();
+        } catch (e2) { goster("Silinemedi: " + e2.message, "hata"); }
+      } else goster("Silinemedi: " + e.message, "hata");
+    } finally { setBekle(false); }
+  }
+
+  const silSor = r => {
+    if (r.tur === "musteri") setSilinecek({ tur: "musteri", ad: r.ad, c: r.c, lead: r.lead, bagli: !!r.proje?.toplam });
+    else setSilinecek({ tur: "potansiyel", ad: r.ad || r.lead.ad, lead: r.lead });
+  };
+  const silebilirMi = r => (r.tur === "musteri" ? cariSilebilir : leadSilebilir);
+
   const notAc = id => { setNotParam({ leadId: id, t: Date.now() }); setSekme("notlar"); };
   const gorevEkle = l => git?.("yapilacaklar", { yeni: { baslik: l.sonraki_adim || `${l.ad} ile görüş`, lead_id: l.id,
     kategori: "musteri", son_tarih: l.sonraki_tarih || bugun() } });
@@ -196,7 +249,7 @@ export default function Musteriler(props) {
             return (
               <div key={k} onDragOver={e => e.preventDefault()}
                 onDrop={() => { if (surukle) asamaDegis(surukle, k); setSurukle(null); }}
-                style={{ background: "#f1f5f9", borderRadius: T.r.lg, padding: 10, minHeight: 300 }}>
+                style={{ background: "#f0eee8", borderRadius: T.r.lg, padding: 10, minHeight: 300 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "2px 4px 10px" }}>
                   <span style={{ width: 8, height: 8, borderRadius: 4, background: renk }} />
                   <b style={{ fontSize: T.yazi.md }}>{ad}</b>
@@ -241,10 +294,15 @@ export default function Musteriler(props) {
             } },
             { anahtar: "deger", baslik: "Tahmini değer", genislik: 130, hizala: "right",
               render: r => (r.lead?.tahmini_deger && r.tur === "potansiyel" ? fmtPara(r.lead.tahmini_deger, r.lead.cur || "TRY", 0) : "—") },
-            { anahtar: "islem", baslik: "", genislik: 90, hizala: "center", render: r => r.tur === "kayip" && duzenleyebilir
-              ? <Btn boyut="sm" tur="sessiz" onClick={e => { e.stopPropagation(); geriAl(r.lead); }}>Geri al</Btn>
-              : r.tur === "musteri" && yetkiVar("proje", "ekle")
-                ? <Btn boyut="sm" tur="sessiz" onClick={e => { e.stopPropagation(); git?.("projeler", { yeni: { musteri_id: r.c.id } }); }}>+ Proje</Btn> : null },
+            { anahtar: "islem", baslik: "", genislik: 130, hizala: "right", render: r => (
+              <div style={{ display: "flex", gap: 4, justifyContent: "flex-end", alignItems: "center" }}>
+                {r.tur === "kayip" && duzenleyebilir
+                  ? <Btn boyut="sm" tur="sessiz" onClick={e => { e.stopPropagation(); geriAl(r.lead); }}>Geri al</Btn>
+                  : r.tur === "musteri" && yetkiVar("proje", "ekle")
+                    ? <Btn boyut="sm" tur="sessiz" onClick={e => { e.stopPropagation(); git?.("projeler", { yeni: { musteri_id: r.c.id } }); }}>+ Proje</Btn> : null}
+                {silebilirMi(r) && <button title="Sil" onClick={e => { e.stopPropagation(); silSor(r); }}
+                  style={{ border: "none", background: "none", cursor: "pointer", color: T.renk.hata, fontSize: 15, padding: "2px 6px" }}>×</button>}
+              </div>) },
           ]} />
       )}
 
@@ -252,7 +310,10 @@ export default function Musteriler(props) {
 
       {/* Potansiyel formu */}
       <Modal acik={!!form} onKapat={() => setForm(null)} baslik={form?.id ? "Potansiyel müşteriyi düzenle" : "Yeni potansiyel müşteri"} genislik={680}
-        altBar={<><Btn onClick={() => setForm(null)}>Vazgeç</Btn><Btn tur="birincil" onClick={kaydet} disabled={bekle}>Kaydet</Btn></>}>
+        altBar={<>
+          {form?.id && leadSilebilir && <Btn tur="tehlike" style={{ marginRight: "auto" }}
+            onClick={() => setSilinecek({ tur: "potansiyel", ad: form.ad, lead: form })}>Sil</Btn>}
+          <Btn onClick={() => setForm(null)}>Vazgeç</Btn><Btn tur="birincil" onClick={kaydet} disabled={bekle}>Kaydet</Btn></>}>
         {form && (
           <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
             <Satir>
@@ -285,6 +346,14 @@ export default function Musteriler(props) {
           </div>
         )}
       </Modal>
+
+      <OnayModal acik={!!silinecek} tehlike={!silinecek?.bagli} onHayir={() => setSilinecek(null)} onEvet={sil}
+        baslik={silinecek?.bagli ? "Listeden kaldırılsın mı?" : `${silinecek?.ad || ""} silinsin mi?`}
+        mesaj={!silinecek ? "" : silinecek.tur === "potansiyel"
+          ? "Potansiyel müşteri, notları ve görüşme kayıtlarıyla birlikte silinir. Bağlı görevler kalır ama bağlantısı kopar. Geri alınamaz."
+          : silinecek.bagli
+            ? "Bu müşterinin projeleri var, o yüzden tamamen silinmez: listeden ve Cari'den kaldırılır, projeleri ve geçmişi korunur."
+            : "Müşteri kartı Cari'den de silinir (adresleri, kişileri ve notlarıyla). Geri alınamaz."} />
 
       {/* Kaybedildi */}
       <Modal acik={!!kayip} onKapat={() => setKayip(null)} baslik="Kaybedildi olarak işaretle" genislik={480}

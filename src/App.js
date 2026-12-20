@@ -148,7 +148,7 @@ REACT_APP_SB_KEY=sb_publishable_...`}
 
   return (
     <>
-      <Kabuk aktif={sayfa} onGecis={s => git(s)} yetkiVar={yetkiVar}
+      <Kabuk aktif={sayfa} onGecis={git} yetkiVar={yetkiVar}
         kullanici={profil} onCikis={cikisYap}>
         <Aktif profil={profil} yetkiVar={yetkiVar} goster={goster} git={git} sayfaId={sayfa} param={param} />
       </Kabuk>
@@ -183,26 +183,24 @@ function GirisEkrani({ giris, setGiris, onGiris }) {
   return (
     <div style={{ minHeight: "100vh", display: "flex", background: T.renk.zemin }}>
       {/* Sol tanıtım paneli */}
-      <div style={{ flex: "1 1 52%", background: `linear-gradient(150deg, ${T.renk.yan} 0%, ${T.renk.markaKoyu} 100%)`,
+      <div style={{ flex: "1 1 52%", background: `radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px) 0 0 / 22px 22px, linear-gradient(150deg, ${T.renk.yan} 0%, ${T.renk.markaKoyu} 100%)`,
         color: "#fff", padding: "56px 60px", display: "flex", flexDirection: "column",
         justifyContent: "space-between", minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
           <Logo boyut={38} />
-          <div>
-            <div style={{ fontWeight: 750, fontSize: 19, letterSpacing: ".08em" }}>OMX</div>
-            <div style={{ fontSize: 10.5, color: "#93c5fd", letterSpacing: ".12em", textTransform: "uppercase" }}>İş Yönetim Sistemi</div>
-          </div>
+          <div style={{ fontSize: 11, color: T.renk.bakir, letterSpacing: ".14em", textTransform: "uppercase",
+            fontFamily: T.font.mono, fontWeight: 600 }}>İş Yönetim Sistemi</div>
         </div>
         <div style={{ maxWidth: 460 }}>
-          <h2 style={{ fontSize: 30, fontWeight: 620, lineHeight: 1.25, margin: "0 0 16px", letterSpacing: "-.02em" }}>
+          <h2 style={{ fontSize: 34, fontWeight: 600, fontFamily: T.font.baslik, lineHeight: 1.25, margin: "0 0 16px", letterSpacing: "-.02em" }}>
             İlk görüşmeden faturaya kadar<br />tek sistem.
           </h2>
-          <p style={{ fontSize: 14.5, color: "#bfdbfe", lineHeight: 1.75, margin: 0 }}>
+          <p style={{ fontSize: 14.5, color: "#b9d0c8", lineHeight: 1.75, margin: 0 }}>
             Müşteriler · Projeler · Yapılacaklar · Teknik bilgi · Cari · Muhasebe · Nakit planı.
             Küçük ekip için sade, her işin tek bir yeri olan sistem.
           </p>
         </div>
-        <div style={{ fontSize: 11.5, color: "#64748b" }}>© {new Date().getFullYear()} OMX</div>
+        <div style={{ fontSize: 11.5, color: "#7d978f" }}>© {new Date().getFullYear()}</div>
       </div>
 
       {/* Giriş formu */}

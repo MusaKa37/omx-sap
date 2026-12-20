@@ -26,8 +26,8 @@ const DOKUMAN_TIPI = [
 const DOKUMAN_TIPI_AD = Object.fromEntries(DOKUMAN_TIPI);
 
 const NOT_TIPI = [
-  ["not", "Not", "#475569", "#f1f5f9"],
-  ["karar", "Karar", "#1d4ed8", "#dbeafe"],
+  ["not", "Not", "#55534c", "#f0eee8"],
+  ["karar", "Karar", "#085a4c", "#d6efe8"],
   ["risk", "Risk", "#b91c1c", "#fee2e2"],
   ["musteri", "Müşteri Görüşmesi", "#15803d", "#dcfce7"],
   ["saha", "Saha Raporu", "#a16207", "#fef3c7"],
@@ -111,7 +111,7 @@ export default function ProjeDetay({ projeId, ozet, profil, yetkiVar, goster, ku
           alt={butce ? `gerçekleşen %${Math.round(gerceklesen / butce * 100)}` : "bütçe girilmedi"} />
         <Olcum etiket="Gerçekleşen Maliyet" deger={fmtPara(gerceklesen)} ikon="∑"
           renk={butce && gerceklesen > butce ? T.renk.hata : T.renk.metin}
-          zemin={butce && gerceklesen > butce ? T.renk.hataAcik : "#f1f5f9"}
+          zemin={butce && gerceklesen > butce ? T.renk.hataAcik : "#f0eee8"}
           alt={butce && gerceklesen > butce ? `bütçe aşımı ${fmtPara(gerceklesen - butce)}` : "bütçe içinde"} />
         <Olcum etiket="Faturalanan" deger={fmtPara(gelir)} ikon="₺"
           renk={T.renk.basari} zemin={T.renk.basariAcik} />
@@ -566,7 +566,7 @@ function BilgiNotlar({ proje, notlar, profil, yetki, goster, onYenile }) {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
             {gorunen.map(n => {
-              const [, ad, renk, zemin] = NOT_TIPI.find(t => t[0] === n.tip) || ["", n.tip, T.renk.metinSoluk, "#f1f5f9"];
+              const [, ad, renk, zemin] = NOT_TIPI.find(t => t[0] === n.tip) || ["", n.tip, T.renk.metinSoluk, "#f0eee8"];
               return (
                 <Kart key={n.id} pad={16} style={n.onemli ? { borderLeft: `3px solid ${T.renk.uyari}` } : undefined}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 12,
@@ -824,7 +824,7 @@ function Dosyalar({ projeId, dokuman, profil, yetki, silebilir, goster, onYenile
                   {d.revizyon && d.revizyon !== "Rev.0" &&
                     <Rozet renk={T.renk.marka} zemin={T.renk.markaAcik}>{d.revizyon}</Rozet>}
                   {d.versiyon && <span style={{ fontFamily: "monospace", fontSize: 11.5,
-                    color: T.renk.metinSoluk, background: "#f1f5f9", padding: "1px 6px", borderRadius: 4 }}>{d.versiyon}</span>}
+                    color: T.renk.metinSoluk, background: "#f0eee8", padding: "1px 6px", borderRadius: 4 }}>{d.versiyon}</span>}
                   {d.sahada_yuklu && <Rozet renk={T.renk.basari} zemin={T.renk.basariAcik}>Sahada yüklü</Rozet>}
                 </div>
                 <div style={{ fontSize: 11.5, color: T.renk.metinPasif, marginTop: 2,
@@ -875,7 +875,7 @@ function Dosyalar({ projeId, dokuman, profil, yetki, silebilir, goster, onYenile
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {form.dosyalar?.length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 170,
-                overflowY: "auto", background: "#f8fafc", padding: 11, borderRadius: 9 }}>
+                overflowY: "auto", background: "#faf9f6", padding: 11, borderRadius: 9 }}>
                 {form.dosyalar.map((d, i) => (
                   <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12.5 }}>
                     <DosyaRozet ad={d.name} boyut={26} />

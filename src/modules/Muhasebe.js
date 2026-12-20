@@ -581,7 +581,7 @@ function IslemFormu({ form, setForm, kaydet, kay, firmaSecenek, projeSecenek, si
                   placeholder="0,00" />
               </Alan>
               <div style={{ flex: "1 1 240px", display: "flex", alignItems: "flex-end" }}>
-                <div style={{ background: "#f8fafc", borderRadius: 9, padding: "10px 14px",
+                <div style={{ background: "#faf9f6", borderRadius: 9, padding: "10px 14px",
                   width: "100%", display: "flex", justifyContent: "space-between", fontSize: 13 }}>
                   <span style={{ color: T.renk.metinSoluk }}>Kâr (tutar − masraf)</span>
                   <b style={{ color: tutar - masraf >= 0 ? T.renk.basari : T.renk.hata }}>

@@ -1,39 +1,46 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// OMX tasarım token'ları — tüm renk/ölçü kararları tek dosyada.
+// Tasarım token'ları — tüm renk/ölçü kararları tek dosyada.
 // Modüller ham hex kodu yazmaz, buradan okur.
 // ─────────────────────────────────────────────────────────────────────────────
 export const T = {
+  // "Lehim" paleti: lehim maskesi yeşili + bakır vurgu + sıcak kâğıt zemin.
   renk: {
-    marka:        "#1e40af",
-    markaKoyu:    "#1e3a8a",
-    markaAcik:    "#dbeafe",
-    yan:          "#0f172a",   // sol menü zemini
-    yanAcik:      "#1e293b",
-    zemin:        "#f6f7f9",
+    marka:        "#0b7a66",
+    markaKoyu:    "#085a4c",
+    markaAcik:    "#d6efe8",
+    bakir:        "#c8743a",   // vurgu: aktif sayfa, odak, önemli rakam
+    bakirAcik:    "#f8e7d9",
+    yan:          "#0f2a24",   // üst bar zemini
+    yanAcik:      "#173a32",
+    zemin:        "#f4f2ec",
     kart:         "#ffffff",
-    cizgi:        "#e2e8f0",
-    cizgiKoyu:    "#cbd5e1",
-    metin:        "#0f172a",
-    metinSoluk:   "#64748b",
-    metinPasif:   "#94a3b8",
-    basari:       "#16a34a",
-    basariAcik:   "#dcfce7",
-    uyari:        "#d97706",
-    uyariAcik:    "#fef3c7",
-    hata:         "#dc2626",
-    hataAcik:     "#fee2e2",
-    bilgi:        "#0891b2",
-    bilgiAcik:    "#cffafe",
-    mor:          "#7c3aed",
-    morAcik:      "#ede9fe",
+    cizgi:        "#e6e2d8",
+    cizgiKoyu:    "#d3cec1",
+    metin:        "#1b1d1a",
+    metinSoluk:   "#66645c",
+    metinPasif:   "#9a978c",
+    basari:       "#2e8b3e",
+    basariAcik:   "#dff1e1",
+    uyari:        "#c27c0e",
+    uyariAcik:    "#fbefd5",
+    hata:         "#cf3a2b",
+    hataAcik:     "#fbe3df",
+    bilgi:        "#2b6cb0",
+    bilgiAcik:    "#dde9f7",
+    mor:          "#7a4bc2",
+    morAcik:      "#ece4f8",
+    yuzey:        "#f0eee8",   // ikincil zemin (rozet, çubuk arka planı)
   },
   r: { sm: 6, md: 10, lg: 14, xl: 20, tam: 999 },
   golge: {
-    sm: "0 1px 2px rgba(15,23,42,.06)",
-    md: "0 4px 12px rgba(15,23,42,.08)",
-    lg: "0 12px 32px rgba(15,23,42,.14)",
+    sm: "0 1px 2px rgba(27,29,26,.06)",
+    md: "0 6px 16px rgba(27,29,26,.08)",
+    lg: "0 18px 40px rgba(15,42,36,.18)",
   },
   yazi: { xs: 11, sm: 12, md: 13, lg: 15, xl: 18, xxl: 24, hero: 30 },
+  font: { baslik: '"Space Grotesk", Inter, -apple-system, "Segoe UI", sans-serif',
+          sayi: '"Space Grotesk", Inter, sans-serif',
+          mono: '"JetBrains Mono", ui-monospace, Consolas, monospace' },
 };
 
 // Proje/sipariş/iş emri durumlarının renk karşılıkları

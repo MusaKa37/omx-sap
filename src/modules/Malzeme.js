@@ -187,7 +187,7 @@ export default function Malzeme({ yetkiVar, goster }) {
           renk={sayilar.kritik ? T.renk.hata : T.renk.basari}
           zemin={sayilar.kritik ? T.renk.hataAcik : T.renk.basariAcik} />
         <Olcum etiket="Kategori" deger={kategoriler.length} ikon="▦" renk={T.renk.mor} zemin={T.renk.morAcik} />
-        <Olcum etiket="Pasif" deger={sayilar.pasif} ikon="◌" renk={T.renk.metinPasif} zemin="#f1f5f9" />
+        <Olcum etiket="Pasif" deger={sayilar.pasif} ikon="◌" renk={T.renk.metinPasif} zemin="#f0eee8" />
       </div>
 
       <Sekmeler aktif={sekme} onDegisim={setSekme} sekmeler={[
@@ -301,7 +301,7 @@ export default function Malzeme({ yetkiVar, goster }) {
             ))}
             {detay.aciklama && (
               <div style={{ marginTop: 14, fontSize: 13, color: T.renk.metinSoluk,
-                background: "#f8fafc", padding: 12, borderRadius: 8, whiteSpace: "pre-wrap" }}>{detay.aciklama}</div>
+                background: "#faf9f6", padding: 12, borderRadius: 8, whiteSpace: "pre-wrap" }}>{detay.aciklama}</div>
             )}
           </div>
         )}

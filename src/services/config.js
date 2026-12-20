@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// OMX ERP · Supabase bağlantı ayarları
+// Supabase bağlantı ayarları
 //
 // Yeni Supabase projesi açtıktan sonra:
 //   1) Project Settings → API → Project URL ve anon public key'i kopyala
@@ -16,7 +16,7 @@ export const STORAGE_KEY = "omx_session";
 export const STORAGE_BUCKET = "omx-files";
 
 export const APP = {
-  ad: "OMX",
+  ad: "",
   altAd: "İş Yönetim Sistemi",
   surum: "0.1.0",
 };

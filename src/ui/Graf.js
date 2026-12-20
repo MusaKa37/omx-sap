@@ -174,8 +174,8 @@ export function Graf({ dugumler, kenarlar, seciliId, onSec, yukseklik = 420, eti
               onMouseDown={e => e.stopPropagation()}
               onClick={e => { e.stopPropagation(); onSec?.(d); }}>
               {secili && <circle r={r + 5 * olcek} fill="none" stroke={T.renk.mor} strokeWidth={2 * olcek} />}
-              <circle r={r} fill={d.hayalet ? "#fff" : (d.renk || "#94a3b8")}
-                stroke={d.hayalet ? "#94a3b8" : "#fff"} strokeWidth={(d.hayalet ? 1.2 : 1.5) * olcek}
+              <circle r={r} fill={d.hayalet ? "#fff" : (d.renk || "#9a978c")}
+                stroke={d.hayalet ? "#9a978c" : "#fff"} strokeWidth={(d.hayalet ? 1.2 : 1.5) * olcek}
                 strokeDasharray={d.hayalet ? `${3 * olcek} ${2 * olcek}` : undefined} />
               {etiketGoster(d) && (
                 <text y={r + 12 * olcek} textAnchor="middle" fontSize={11 * olcek}

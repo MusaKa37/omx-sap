@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// OMX ortak arayüz bileşenleri.
+// Ortak arayüz bileşenleri.
 // ESATLAS'ta her modül kendi inline style'ını tekrar yazıyordu; burada tek kaynak.
 // ─────────────────────────────────────────────────────────────────────────────
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -45,12 +45,12 @@ const UZANTI_RENK = {
   pdf: ["#b91c1c", "#fee2e2"],
   zip: ["#7c3aed", "#ede9fe"], rar: ["#7c3aed", "#ede9fe"], "7z": ["#7c3aed", "#ede9fe"],
   xlsx: ["#15803d", "#dcfce7"], xls: ["#15803d", "#dcfce7"], csv: ["#15803d", "#dcfce7"],
-  docx: ["#1d4ed8", "#dbeafe"], doc: ["#1d4ed8", "#dbeafe"],
+  docx: ["#085a4c", "#d6efe8"], doc: ["#085a4c", "#d6efe8"],
   pptx: ["#c2410c", "#ffedd5"],
   dwg: ["#0e7490", "#cffafe"], dxf: ["#0e7490", "#cffafe"], step: ["#0e7490", "#cffafe"], stp: ["#0e7490", "#cffafe"],
   png: ["#a16207", "#fef3c7"], jpg: ["#a16207", "#fef3c7"], jpeg: ["#a16207", "#fef3c7"],
   gif: ["#a16207", "#fef3c7"], webp: ["#a16207", "#fef3c7"], svg: ["#a16207", "#fef3c7"],
-  txt: ["#475569", "#f1f5f9"], md: ["#475569", "#f1f5f9"], json: ["#475569", "#f1f5f9"],
+  txt: ["#55534c", "#f0eee8"], md: ["#55534c", "#f0eee8"], json: ["#55534c", "#f0eee8"],
   ap15: ["#be185d", "#fce7f3"], zap: ["#be185d", "#fce7f3"], s7p: ["#be185d", "#fce7f3"],
 };
 
@@ -61,7 +61,7 @@ export const uzanti = ad => {
 
 export function DosyaRozet({ ad, boyut = 34 }) {
   const u = uzanti(ad);
-  const [f, b] = UZANTI_RENK[u] || ["#64748b", "#f1f5f9"];
+  const [f, b] = UZANTI_RENK[u] || ["#66645c", "#f0eee8"];
   return (
     <div style={{ width: boyut, height: boyut, borderRadius: 7, background: b, color: f,
       display: "grid", placeItems: "center", fontSize: u.length > 3 ? 8.5 : 10,
@@ -117,7 +117,7 @@ export function Baslik({ ust, children, aciklama, sag }) {
       <div>
         {ust && <div style={{ fontSize: T.yazi.xs, fontWeight: 700, letterSpacing: ".1em",
           textTransform: "uppercase", color: T.renk.metinPasif, marginBottom: 4 }}>{ust}</div>}
-        <h1 style={{ margin: 0, fontSize: T.yazi.xxl, fontWeight: 650, letterSpacing: "-.02em" }}>{children}</h1>
+        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 650, letterSpacing: "-.025em", fontFamily: T.font.baslik }}>{children}</h1>
         {aciklama && <p style={{ margin: "6px 0 0", fontSize: T.yazi.md, color: T.renk.metinSoluk }}>{aciklama}</p>}
       </div>
       {sag && <div style={{ display: "flex", gap: 8, alignItems: "center" }}>{sag}</div>}
@@ -149,7 +149,7 @@ export function Btn({ tur = "ikincil", boyut = "md", ikon, children, style, ...p
 }
 
 export function Rozet({ durum, children, renk, zemin }) {
-  const [f, b] = DURUM_RENK[durum] || [renk || T.renk.metinSoluk, zemin || "#f1f5f9"];
+  const [f, b] = DURUM_RENK[durum] || [renk || T.renk.metinSoluk, zemin || "#f0eee8"];
   return (
     <span style={{ display: "inline-block", padding: "3px 9px", borderRadius: T.r.tam,
       background: b, color: f, fontSize: T.yazi.xs, fontWeight: 650, whiteSpace: "nowrap" }}>
@@ -285,7 +285,7 @@ export function SecimAra({ deger, onSec, secenekler = [], yer = "Ara ve seç…"
               <div key={o.deger} onClick={() => { onSec(o.deger); setAcik(false); }}
                 style={{ padding: "8px 11px", cursor: "pointer", fontSize: T.yazi.md,
                   background: String(o.deger) === String(deger) ? T.renk.markaAcik : "transparent" }}
-                onMouseEnter={e => e.currentTarget.style.background = "#f1f5f9"}
+                onMouseEnter={e => e.currentTarget.style.background = "#f0eee8"}
                 onMouseLeave={e => e.currentTarget.style.background =
                   String(o.deger) === String(deger) ? T.renk.markaAcik : "transparent"}>
                 <div style={{ fontWeight: 500 }}>{o.etiket}</div>
@@ -320,7 +320,7 @@ export function Tablo({ sutunlar, veri, anahtarAl = r => r.id, onSatirTikla,
                 style={{
                   position: "sticky", top: 0, zIndex: 1,
                   padding: "10px 12px", textAlign: s.hizala || "left",
-                  background: "#f8fafc", borderBottom: `1px solid ${T.renk.cizgi}`,
+                  background: "#faf9f6", borderBottom: `1px solid ${T.renk.cizgi}`,
                   borderRight: `1px solid ${T.renk.cizgi}`,
                   fontSize: T.yazi.xs, fontWeight: 700, letterSpacing: ".04em",
                   textTransform: "uppercase", color: T.renk.metinSoluk,
@@ -340,9 +340,9 @@ export function Tablo({ sutunlar, veri, anahtarAl = r => r.id, onSatirTikla,
             <tr><td colSpan={sutunlar.length} style={{ padding: 40, textAlign: "center", color: T.renk.metinPasif }}>{bosMesaj}</td></tr>
           ) : veri.map((r, i) => (
             <tr key={anahtarAl(r)} onClick={() => onSatirTikla?.(r)}
-              style={{ background: i % 2 ? "#fbfcfd" : "#fff", cursor: onSatirTikla ? "pointer" : "default" }}
+              style={{ background: i % 2 ? "#fbfaf7" : "#fff", cursor: onSatirTikla ? "pointer" : "default" }}
               onMouseEnter={e => onSatirTikla && (e.currentTarget.style.background = T.renk.markaAcik)}
-              onMouseLeave={e => onSatirTikla && (e.currentTarget.style.background = i % 2 ? "#fbfcfd" : "#fff")}>
+              onMouseLeave={e => onSatirTikla && (e.currentTarget.style.background = i % 2 ? "#fbfaf7" : "#fff")}>
               {sutunlar.map(s => (
                 <td key={s.anahtar} style={{
                   padding: "10px 12px", textAlign: s.hizala || "left",
@@ -363,19 +363,21 @@ export function Tablo({ sutunlar, veri, anahtarAl = r => r.id, onSatirTikla,
 
 // ── Ölçüm kutusu ────────────────────────────────────────────────────────────
 export function Olcum({ etiket, deger, alt, renk = T.renk.marka, zemin, ikon, vurgu }) {
+  // Devre kartı etiketi gibi: üstte renkli "pin", sağ üstte ikon, büyük rakam.
   return (
-    <Kart pad={16} style={{ borderLeft: `3px solid ${renk}`, minWidth: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        {ikon && <div style={{ width: 38, height: 38, borderRadius: T.r.md, flexShrink: 0,
-          background: zemin || T.renk.markaAcik, display: "grid", placeItems: "center", fontSize: 17 }}>{ikon}</div>}
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: T.yazi.xs, color: T.renk.metinSoluk, fontWeight: 600,
-            textTransform: "uppercase", letterSpacing: ".05em", marginBottom: 3 }}>{etiket}</div>
-          <div style={{ fontSize: vurgu ? T.yazi.xxl : 21, fontWeight: 700, color: renk,
-            lineHeight: 1.1, letterSpacing: "-.02em", whiteSpace: "nowrap",
+    <Kart pad={16} style={{ minWidth: 0, position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", top: 0, left: 16, width: 30, height: 3, borderRadius: "0 0 3px 3px", background: renk }} />
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ fontSize: 10.5, color: T.renk.metinSoluk, fontWeight: 600, fontFamily: T.font.mono,
+            textTransform: "uppercase", letterSpacing: ".04em", marginBottom: 6 }}>{etiket}</div>
+          <div style={{ fontSize: vurgu ? 28 : 24, fontWeight: 650, color: renk, fontFamily: T.font.sayi,
+            lineHeight: 1.05, letterSpacing: "-.02em", whiteSpace: "nowrap",
             overflow: "hidden", textOverflow: "ellipsis" }}>{deger}</div>
-          {alt && <div style={{ fontSize: T.yazi.sm, color: T.renk.metinPasif, marginTop: 3 }}>{alt}</div>}
+          {alt && <div style={{ fontSize: T.yazi.sm, color: T.renk.metinPasif, marginTop: 5 }}>{alt}</div>}
         </div>
+        {ikon && <div style={{ width: 32, height: 32, borderRadius: "50%", flexShrink: 0, color: renk,
+          background: zemin || T.renk.markaAcik, display: "grid", placeItems: "center", fontSize: 14 }}>{ikon}</div>}
       </div>
     </Kart>
   );
@@ -387,7 +389,7 @@ export function Ilerleme({ yuzde = 0, renk, yukseklik = 7, etiketGoster = true }
   const c = renk || (y >= 100 ? T.renk.basari : y >= 50 ? T.renk.marka : T.renk.uyari);
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <div style={{ flex: 1, height: yukseklik, background: "#eef2f6", borderRadius: T.r.tam, overflow: "hidden", minWidth: 40 }}>
+      <div style={{ flex: 1, height: yukseklik, background: "#ebe8e0", borderRadius: T.r.tam, overflow: "hidden", minWidth: 40 }}>
         <div style={{ width: `${y}%`, height: "100%", background: c, borderRadius: T.r.tam, transition: "width .3s" }} />
       </div>
       {etiketGoster && <span style={{ fontSize: T.yazi.xs, fontWeight: 700, color: c, width: 34, textAlign: "right" }}>%{Math.round(y)}</span>}
@@ -406,7 +408,7 @@ export function Modal({ acik, onKapat, baslik, aciklama, genislik = 720, altBar,
   if (!acik) return null;
   return (
     <div onMouseDown={e => e.target === e.currentTarget && onKapat?.()}
-      style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,.5)", backdropFilter: "blur(2px)",
+      style={{ position: "fixed", inset: 0, background: "rgba(15,42,36,.45)", backdropFilter: "blur(2px)",
         display: "flex", alignItems: "center", justifyContent: "center", padding: 20, zIndex: 200 }}>
       <div style={{ background: "#fff", borderRadius: T.r.xl, width: "100%", maxWidth: genislik,
         maxHeight: "92vh", display: "flex", flexDirection: "column", boxShadow: T.golge.lg }}>
@@ -421,7 +423,7 @@ export function Modal({ acik, onKapat, baslik, aciklama, genislik = 720, altBar,
         </div>
         <div style={{ padding: 22, overflowY: "auto", flex: 1 }}>{children}</div>
         {altBar && <div style={{ padding: "14px 22px", borderTop: `1px solid ${T.renk.cizgi}`,
-          display: "flex", justifyContent: "flex-end", gap: 9, background: "#fafbfc",
+          display: "flex", justifyContent: "flex-end", gap: 9, background: "#fbfaf7",
           borderRadius: `0 0 ${T.r.xl}px ${T.r.xl}px` }}>{altBar}</div>}
       </div>
     </div>
@@ -446,7 +448,7 @@ export function Sekmeler({ sekmeler, aktif, onDegisim }) {
           }}>
             {s.baslik ?? s}
             {s.sayi != null && <span style={{ fontSize: T.yazi.xs, fontWeight: 700, padding: "1px 6px",
-              borderRadius: T.r.tam, background: secili ? T.renk.markaAcik : "#f1f5f9",
+              borderRadius: T.r.tam, background: secili ? T.renk.markaAcik : "#f0eee8",
               color: secili ? T.renk.marka : T.renk.metinPasif }}>{s.sayi}</span>}
           </button>
         );

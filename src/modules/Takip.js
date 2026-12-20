@@ -43,7 +43,7 @@ const SABLON = `## Görüşme özeti
 function durumRengi(l) {
   if (l.company_id || l.sonuc === "olumlu") return T.renk.basari;
   if (l.sonuc === "olumsuz") return T.renk.hata;
-  return l.gorusuldu ? T.renk.marka : "#94a3b8";
+  return l.gorusuldu ? T.renk.marka : "#9a978c";
 }
 function durumAdi(l) {
   if (l.company_id || l.sonuc === "olumlu") return "Cariye aktarıldı";
@@ -437,7 +437,7 @@ export default function Takip({ profil, yetkiVar, goster, git, param }) {
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <Btn boyut="sm" tur="sessiz" onClick={() => setHizli(true)} title="Ctrl+O">⌕ Hızlı geçiş</Btn>
-          <div style={{ display: "flex", background: "#f1f5f9", borderRadius: 9, padding: 3 }}>
+          <div style={{ display: "flex", background: "#f0eee8", borderRadius: 9, padding: 3 }}>
             {[["not", "✎ Not"], ["grafik", "⬡ Grafik"]].map(([k, l]) => (
               <button key={k} onClick={() => { bekleyeniYaz(); setGorunum(k); }}
                 style={{ border: "none", padding: "6px 13px", borderRadius: 7, cursor: "pointer", fontSize: 12.5,
@@ -469,7 +469,7 @@ export default function Takip({ profil, yetkiVar, goster, git, param }) {
                 .map(([k, l, n]) => (
                 <button key={k} onClick={() => setFiltre(k)} style={{ border: "none", cursor: "pointer",
                   padding: "3px 9px", borderRadius: 999, fontSize: 11.5, fontWeight: filtre === k ? 650 : 500,
-                  background: filtre === k ? MOR_ACIK : "#f1f5f9", color: filtre === k ? MOR : T.renk.metinSoluk }}>
+                  background: filtre === k ? MOR_ACIK : "#f0eee8", color: filtre === k ? MOR : T.renk.metinSoluk }}>
                   {l} {n}</button>
               ))}
             </div>
@@ -497,7 +497,7 @@ export default function Takip({ profil, yetkiVar, goster, git, param }) {
                 <div key={l.id} onClick={() => ac(l.id)}
                   style={{ padding: "8px 10px", borderRadius: 7, cursor: "pointer", marginBottom: 1,
                     background: sec ? MOR_ACIK : "transparent" }}
-                  onMouseEnter={e => { if (!sec) e.currentTarget.style.background = "#f8fafc"; }}
+                  onMouseEnter={e => { if (!sec) e.currentTarget.style.background = "#faf9f6"; }}
                   onMouseLeave={e => { if (!sec) e.currentTarget.style.background = "transparent"; }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <span style={{ width: 8, height: 8, borderRadius: "50%", background: durumRengi(l), flexShrink: 0 }} />
@@ -534,13 +534,13 @@ export default function Takip({ profil, yetkiVar, goster, git, param }) {
         {gorunum === "grafik" && (
           <div style={{ ...panelStil, padding: 12 }}>
             <div style={{ display: "flex", gap: 16, fontSize: 12, color: T.renk.metinSoluk, marginBottom: 8, flexWrap: "wrap" }}>
-              {[["#94a3b8", "Görüşülmedi"], [T.renk.marka, "Görüşüldü"], [T.renk.hata, "Olumsuz"],
+              {[["#9a978c", "Görüşülmedi"], [T.renk.marka, "Görüşüldü"], [T.renk.hata, "Olumsuz"],
                 [T.renk.basari, "Cariye aktarıldı"]].map(([r, l]) => (
                 <span key={l} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span style={{ width: 9, height: 9, borderRadius: "50%", background: r }} />{l}</span>
               ))}
               <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <span style={{ width: 9, height: 9, borderRadius: "50%", border: "1px dashed #94a3b8" }} />Henüz oluşturulmamış bağlantı</span>
+                <span style={{ width: 9, height: 9, borderRadius: "50%", border: "1px dashed #9a978c" }} />Henüz oluşturulmamış bağlantı</span>
               <span style={{ marginLeft: "auto", color: T.renk.metinPasif }}>Tekerlek: yakınlaştır · sürükle: kaydır · çift tık: sığdır</span>
             </div>
             <div style={{ flex: 1, minHeight: 0 }}>
@@ -660,7 +660,7 @@ export default function Takip({ profil, yetkiVar, goster, git, param }) {
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                     <div style={{ ...bolumBaslik, marginBottom: 0 }}>Not</div>
                     {duzenleyebilir && (
-                      <div style={{ marginLeft: "auto", display: "flex", background: "#f1f5f9", borderRadius: 7, padding: 2 }}>
+                      <div style={{ marginLeft: "auto", display: "flex", background: "#f0eee8", borderRadius: 7, padding: 2 }}>
                         {[["okuma", "Okuma"], ["duzenle", "Düzenleme"]].map(([k, l]) => (
                           <button key={k} onClick={() => { if (k === "okuma") { bekleyeniYaz(); setMod(k); } else duzenlemeyeGec(); }}
                             style={{ border: "none", padding: "3px 10px", borderRadius: 5, cursor: "pointer", fontSize: 11.5,
@@ -704,7 +704,7 @@ export default function Takip({ profil, yetkiVar, goster, git, param }) {
                     {(notMap[secili.id] || []).map(n => (
                       <div key={n.id} style={{ position: "relative", marginBottom: 14 }}>
                         <span style={{ position: "absolute", left: -22, top: 1, width: 16, height: 16, borderRadius: "50%",
-                          background: n.tip === "not" ? "#f1f5f9" : MOR_ACIK, color: n.tip === "not" ? T.renk.metinPasif : MOR,
+                          background: n.tip === "not" ? "#f0eee8" : MOR_ACIK, color: n.tip === "not" ? T.renk.metinPasif : MOR,
                           display: "grid", placeItems: "center", fontSize: 9.5, border: "2px solid #fff" }}>{TIP_IKON[n.tip]}</span>
                         <div style={{ fontSize: 12, color: T.renk.metinPasif, marginBottom: 3, display: "flex", gap: 8 }}>
                           <b style={{ color: T.renk.metinSoluk }}>{fmtTarih(n.tarih)}</b>
@@ -838,7 +838,7 @@ export default function Takip({ profil, yetkiVar, goster, git, param }) {
               zaten varsa yenisi açılmaz, mevcut karta bağlanır. Notlar ve görüşme kayıtları burada kalır;
               Cari kartından "Notları aç" ile ulaşılır.
             </p>
-            <div style={{ background: "#f8fafc", borderRadius: 9, padding: "10px 14px" }}>
+            <div style={{ background: "#faf9f6", borderRadius: 9, padding: "10px 14px" }}>
               {[["Unvan", secili.ad], ["İlgili kişi", secili.yetkili], ["Telefon", secili.telefon],
                 ["E-posta", secili.email], ["İl", secili.il], ["İstekler", secili.istekler]].map(([a, d]) => (
                 <div key={a} style={{ display: "flex", gap: 12, padding: "4px 0", fontSize: 13 }}>
