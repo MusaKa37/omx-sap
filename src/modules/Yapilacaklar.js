@@ -368,7 +368,6 @@ function GorevListesi({ liste, ad, bugun, onTikla, onDurum, onErtele, git }) {
     <div style={{ background: "#fff", border: `1px solid ${T.renk.cizgi}`, borderRadius: T.r.lg, overflow: "hidden" }}>
       {liste.map((g, i) => {
         const bitti = g.durum === "tamamlandi";
-        const gec = !bitti && g.son_tarih && g.son_tarih < bugun;
         const [kf, kz] = KAT_RENK[g.kategori] || KAT_RENK.genel;
         const bag = [
           g.lead_id && ad.lead[g.lead_id] && ["◎", ad.lead[g.lead_id], () => git?.("musteriler", { leadId: g.lead_id })],
@@ -406,11 +405,48 @@ function GorevListesi({ liste, ad, bugun, onTikla, onDurum, onErtele, git }) {
               <Btn boyut="sm" tur="sessiz" onClick={() => onErtele(g, 1)} title="Yarına ertele">+1g</Btn>
               <Btn boyut="sm" tur="sessiz" onClick={() => onErtele(g, 7)} title="1 hafta ertele">+1h</Btn>
             </div>}
-            <div style={{ width: 86, textAlign: "right", fontSize: T.yazi.sm, fontWeight: gec ? 650 : 450,
-              color: gec ? T.renk.hata : T.renk.metinSoluk }}>{g.son_tarih ? fmtTarih(g.son_tarih) : "—"}</div>
+            <SureRozeti g={g} bugun={bugun} />
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// Gün farkı (ISO tarih dizgileri, saat dilimi kaymasız)
+const gunSay = (a, b) => Math.round((Date.UTC(...b.split("-").map((x, i) => (i === 1 ? x - 1 : +x)))
+  - Date.UTC(...a.split("-").map((x, i) => (i === 1 ? x - 1 : +x)))) / 86400000);
+
+// Süre takibi: kaç gün kaldı (yeşil) / kaç gün geçti (kırmızı) + açılıştan son tarihe ilerleme çubuğu
+function SureRozeti({ g, bugun }) {
+  if (!g.son_tarih) return <div style={{ width: 128, textAlign: "right", fontSize: T.yazi.sm, color: T.renk.metinPasif }}>tarihsiz</div>;
+  const bitti = g.durum === "tamamlandi";
+  let metin, renk, zemin;
+  if (bitti) {
+    const bitis = (g.tamamlanma || "").slice(0, 10) || bugun;
+    const fark = gunSay(g.son_tarih, bitis);
+    [metin, renk, zemin] = fark > 0 ? [`${fark} gün geç bitti`, T.renk.hata, T.renk.hataAcik]
+      : [fark < 0 ? `${-fark} gün erken bitti` : "zamanında bitti", T.renk.basari, T.renk.basariAcik];
+  } else {
+    const kalan = gunSay(bugun, g.son_tarih);
+    [metin, renk, zemin] = kalan < 0 ? [`${-kalan} gün geçti`, T.renk.hata, T.renk.hataAcik]
+      : kalan === 0 ? ["bugün son gün", T.renk.uyari, T.renk.uyariAcik]
+      : [`${kalan} gün kaldı`, T.renk.basari, T.renk.basariAcik];
+  }
+  // Açılıştan son tarihe geçen sürenin oranı
+  const acilis = (g.created_at || "").slice(0, 10);
+  const toplam = acilis ? gunSay(acilis, g.son_tarih) : 0;
+  const gecen = acilis ? gunSay(acilis, bugun) : 0;
+  const oran = bitti ? 1 : toplam > 0 ? Math.max(0, Math.min(1, gecen / toplam)) : (gecen >= 0 ? 1 : 0);
+  return (
+    <div style={{ width: 128, flexShrink: 0, textAlign: "right" }} title={`Son tarih: ${fmtTarih(g.son_tarih)}${acilis ? ` · açıldı: ${fmtTarih(acilis)}` : ""}`}>
+      <span style={{ display: "inline-block", fontSize: 11.5, fontWeight: 700, padding: "2px 9px", borderRadius: T.r.tam,
+        color: renk, background: zemin, whiteSpace: "nowrap" }}>{metin}</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4, justifyContent: "flex-end" }}>
+        {!bitti && <div style={{ width: 46, height: 4, borderRadius: 2, background: T.renk.yuzey, overflow: "hidden" }}>
+          <div style={{ width: `${Math.round(oran * 100)}%`, height: "100%", background: renk }} /></div>}
+        <span style={{ fontSize: 11, color: T.renk.metinPasif }}>{fmtTarih(g.son_tarih)}</span>
+      </div>
     </div>
   );
 }

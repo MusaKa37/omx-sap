@@ -4,6 +4,7 @@
 // Pano   : potansiyeller aşama sütunlarında (Yeni → Görüşüldü → Teklif → Pazarlık).
 //          Kart: tahmini değer, sonraki adım + tarih, son temas; sürükle-bırak.
 // Liste  : müşteriler (Cari'deki kartlar) ve potansiyeller birlikte.
+// Görüşme: satışçının ekranı (Gorusme.js) — firma + bağlı teknik bilgiler + not.
 // Notlar : Obsidian benzeri not kasası (Takip.js) — görüşme günlüğü, [[bağlantı]].
 //
 // Kazanıldı → lead_cariye_aktar() Cari'de müşteri kartı açar, ardından proje
@@ -17,6 +18,8 @@ import { T, CUR_SEMBOL } from "../ui/theme";
 import { Baslik, Btn, Olcum, Tablo, Rozet, Modal, Alan, Giris, Secim, Satir, Arama, Sekmeler,
          OnayModal, fmtPara, fmtTarih, parseSayi, bugun, eslesir } from "../ui/kit";
 import Takip from "./Takip";
+import Gorusme from "./Gorusme";
+import { firmaBaglantilari, TABLO_YOK } from "./bilgiBag";
 
 export const ASAMALAR = [
   ["yeni", "Yeni", T.renk.metinSoluk], ["gorusuldu", "Görüşüldü", T.renk.bilgi],
@@ -50,7 +53,10 @@ export default function Musteriler(props) {
   const [notParam, setNotParam] = useState(null);
   const [surukle, setSurukle] = useState(null);
   const [bekle, setBekle] = useState(false);
-  const [silinecek, setSilinecek] = useState(null); // { tur: "musteri"|"potansiyel", ad, lead, c, bagli }
+  const [silinecek, setSilinecek] = useState(null);
+  const [baglar, setBaglar] = useState([]);          // teknik bilgi bağlantıları
+  const [bagHazir, setBagHazir] = useState(true);
+  const [gorusmeHedef, setGorusmeHedef] = useState(""); // { tur: "musteri"|"potansiyel", ad, lead, c, bagli }
 
   const ekleyebilir = yetkiVar("crm", "ekle");
   const duzenleyebilir = yetkiVar("crm", "duzenle");
@@ -61,13 +67,17 @@ export default function Musteriler(props) {
   const yukle = useCallback(async () => {
     setYuk(true);
     try {
-      const [l, c, p] = await Promise.all([
+      const bagP = yetkiVar("crm") ? api.list("bilgi_baglantilari", { select: "id,makale_id,lead_id,company_id,notu", limit: 10000 })
+        .then(x => { setBagHazir(true); return x; })
+        .catch(e => { if (TABLO_YOK.test(e.message)) setBagHazir(false); return []; }) : Promise.resolve([]);
+      const [l, c, p, bg] = await Promise.all([
         api.list("leads", { select: "id,ad,yetkili,telefon,email,il,kaynak,asama,tahmini_deger,cur,son_gorusme,sonraki_adim,sonraki_tarih,sonuc,sonuc_notu,company_id,updated_at,created_at", order: "updated_at.desc", limit: 3000 }),
         yetkiVar("cari") ? api.list("companies", { select: "id,kod,unvan,il,ilgili_kisi,telefon,email,tip,created_at",
           in: { tip: ["musteri", "her_ikisi"] }, eq: { aktif: true }, order: "unvan.asc", limit: 3000 }).catch(() => []) : [],
         yetkiVar("proje") ? api.list("projects", { select: "musteri_id,durum", limit: 3000 }).catch(() => []) : [],
+        bagP,
       ]);
-      setAdaylar(l); setMusteriler(c);
+      setAdaylar(l); setMusteriler(c); setBaglar(bg);
       const ps = {}; p.forEach(x => { if (x.musteri_id) (ps[x.musteri_id] ||= { toplam: 0, aktif: 0 }).toplam++;
         if (x.musteri_id && ["devam", "beklemede", "onay_bekliyor"].includes(x.durum)) ps[x.musteri_id].aktif++; });
       setProjeSay(ps);
@@ -80,6 +90,7 @@ export default function Musteriler(props) {
   useEffect(() => {
     if (param?.leadId) { setNotParam({ leadId: param.leadId }); setSekme("notlar"); }
     if (param?.yeniAday) setForm({ ...BOS });
+    if (param?.gorusmeLeadId) { setGorusmeHedef(`l:${param.gorusmeLeadId}`); setSekme("gorusme"); }
   }, [param]);
 
   const aktifler = useMemo(() => adaylar.filter(aktifMi).filter(l =>
@@ -196,6 +207,7 @@ export default function Musteriler(props) {
   };
   const silebilirMi = r => (r.tur === "musteri" ? cariSilebilir : leadSilebilir);
 
+  const gorusmeAc = l => { setGorusmeHedef(`l:${l.id}`); setSekme("gorusme"); };
   const notAc = id => { setNotParam({ leadId: id, t: Date.now() }); setSekme("notlar"); };
   const gorevEkle = l => git?.("yapilacaklar", { yeni: { baslik: l.sonraki_adim || `${l.ad} ile görüş`, lead_id: l.id,
     kategori: "musteri", son_tarih: l.sonraki_tarih || bugun() } });
@@ -217,7 +229,7 @@ export default function Musteriler(props) {
     <>
       <Baslik ust="Satış" aciklama="Müşterilerin ve potansiyel müşterilerin tek ekranda — iş alınca Cari'ye tek tıkla aktarılır"
         sag={<>
-          {sekme !== "notlar" && <Arama deger={ara} onDegisim={setAra} yer="Firma, kişi, şehir…" genislik={230} />}
+          {sekme !== "notlar" && sekme !== "gorusme" && <Arama deger={ara} onDegisim={setAra} yer="Firma, kişi, şehir…" genislik={230} />}
           {ekleyebilir && <Btn tur="birincil" onClick={() => setForm({ ...BOS })}>+ Potansiyel müşteri</Btn>}
         </>}>
         Müşteriler
@@ -237,6 +249,7 @@ export default function Musteriler(props) {
 
       <Sekmeler aktif={sekme} onDegisim={setSekme} sekmeler={[
         { anahtar: "pano", baslik: "Satış panosu", sayi: ozet.potansiyel },
+        { anahtar: "gorusme", baslik: "☎ Görüşme ekranı" },
         { anahtar: "liste", baslik: "Tüm liste", sayi: listeVeri.length },
         { anahtar: "notlar", baslik: "Notlar ve görüşmeler" },
       ]} />
@@ -263,7 +276,8 @@ export default function Musteriler(props) {
                     onSurukle={() => setSurukle(l)} onAc={() => notAc(l.id)} onDuzenle={() => setForm({ ...BOS, ...l,
                       tahmini_deger: l.tahmini_deger ?? "", sonraki_tarih: l.sonraki_tarih || "" })}
                     onKazandi={() => cariyeAktar(l)} onKayip={() => setKayip({ lead: l, neden: "", not: "" })}
-                    onGorev={() => gorevEkle(l)} bekle={bekle} />)}
+                    onGorev={() => gorevEkle(l)} bekle={bekle}
+                    bilgiSay={firmaBaglantilari(baglar, l.id, l.company_id).length} onGorusme={() => gorusmeAc(l)} />)}
                 {!yuk && !kartlar.length && <div style={{ fontSize: T.yazi.sm, color: T.renk.metinPasif, padding: "18px 6px", textAlign: "center" }}>
                   {k === "yeni" && ekleyebilir ? "Yeni potansiyel müşteri ekle ya da kartları buraya sürükle" : "Kart yok"}</div>}
               </div>
@@ -305,6 +319,9 @@ export default function Musteriler(props) {
               </div>) },
           ]} />
       )}
+
+      {sekme === "gorusme" && <Gorusme adaylar={adaylar} musteriler={musteriler} baglar={baglar} setBaglar={setBaglar}
+        tabloHazir={bagHazir} yetkiVar={yetkiVar} goster={goster} git={git} profil={profil} baslangic={gorusmeHedef} />}
 
       {sekme === "notlar" && <Takip {...props} param={notParam || param} />}
 
@@ -388,7 +405,7 @@ export default function Musteriler(props) {
   );
 }
 
-function FirsatKarti({ l, duzenleyebilir, aktarabilir, onSurukle, onAc, onDuzenle, onKazandi, onKayip, onGorev, bekle }) {
+function FirsatKarti({ l, duzenleyebilir, aktarabilir, onSurukle, onAc, onDuzenle, onKazandi, onKayip, onGorev, bekle, bilgiSay, onGorusme }) {
   const gec = l.sonraki_tarih && l.sonraki_tarih < bugun();
   const sessiz = gunOnce(l.son_gorusme || l.created_at?.slice(0, 10));
   return (
@@ -397,6 +414,10 @@ function FirsatKarti({ l, duzenleyebilir, aktarabilir, onSurukle, onAc, onDuzenl
         border: `1px solid ${gec ? "#fecaca" : T.renk.cizgi}`, boxShadow: T.golge.sm, cursor: duzenleyebilir ? "grab" : "default" }}>
       <div style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
         <div onClick={onAc} style={{ flex: 1, fontWeight: 600, fontSize: T.yazi.md, cursor: "pointer" }}>{l.ad}</div>
+        <button onClick={onGorusme} title={bilgiSay ? `Görüşme ekranı · ${bilgiSay} teknik bilgi bağlı` : "Görüşme ekranı"}
+          style={{ border: "none", cursor: "pointer", borderRadius: T.r.tam, padding: "1px 7px", fontSize: 11, fontWeight: 700,
+            background: bilgiSay ? T.renk.bakirAcik : "transparent", color: bilgiSay ? T.renk.bakir : T.renk.metinPasif }}>
+          {bilgiSay ? `📘 ${bilgiSay}` : "☎"}</button>
         {duzenleyebilir && <button onClick={onDuzenle} title="Düzenle" style={{ border: "none", background: "none",
           cursor: "pointer", color: T.renk.metinPasif, fontSize: 13, padding: 0 }}>✎</button>}
       </div>

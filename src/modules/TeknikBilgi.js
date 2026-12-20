@@ -3,7 +3,8 @@
 //
 // Markdown makaleler: tasarım notları, test prosedürleri, üretim talimatları,
 // gömülü yazılım notları, datasheet özetleri, hatalar ve çözümleri…
-// Makale bir projeye ve/veya malzemeye bağlanabilir; dosya eklenebilir.
+// Makale bir projeye ve/veya malzemeye ve müşterilere bağlanabilir; dosya eklenebilir.
+// Müşteriye bağlı bilgiler satışçının Görüşme ekranında (Müşteriler) çıkar.
 // "Gözden geçirme" tarihi eskiyen (180 günü aşan) makaleler işaretlenir.
 // ─────────────────────────────────────────────────────────────────────────────
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -13,6 +14,7 @@ import { Btn, Alan, Giris, Secim, Satir, Arama, SecimAra, OnayModal, Modal, Bos,
          DosyaRozet, fmtTarih, fmtBoyut, bugun, eslesir } from "../ui/kit";
 import { Markdown } from "../ui/md";
 import { NotDuzenleyici } from "../ui/notlar";
+import { BagliFirmalar } from "./bilgiBag";
 
 export const BILGI_KATEGORI = [
   ["tasarim", "Tasarım notları"], ["test", "Test prosedürleri"], ["uretim", "Üretim talimatları"],
@@ -164,7 +166,7 @@ export default function TeknikBilgi({ profil, yetkiVar, goster, git, param }) {
       {/* SOL: kategori + liste */}
       <div style={{ width: 320, flexShrink: 0, display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <h1 style={{ margin: 0, fontSize: T.yazi.xxl, fontWeight: 650, letterSpacing: "-.02em" }}>Teknik Bilgiler</h1>
+          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 650, letterSpacing: "-.02em", fontFamily: T.font.baslik }}>Teknik Bilgiler</h1>
           {ekleyebilir && <Btn tur="birincil" boyut="sm" onClick={() => setYeni(true)}>+ Makale</Btn>}
         </div>
         <Arama deger={ara} onDegisim={setAra} yer="Başlık, içerik, etiket…" genislik="100%" />
@@ -263,6 +265,8 @@ export default function TeknikBilgi({ profil, yetkiVar, goster, git, param }) {
                   onClick={gozdenGecirildi}>hâlâ güncel</span></>}
               </span>
             </div>
+            {yetkiVar("crm") && <BagliFirmalar key={secili.id} makaleId={secili.id} git={git} goster={goster}
+              duzenleyebilir={yetkiVar("crm", "duzenle") || duzenleyebilir} />}
             <div style={{ fontSize: 14, lineHeight: 1.7 }}>
               <Markdown metin={secili.icerik} bosMetin="Boş makale. Düzenle'ye tıklayarak içerik ekle." />
             </div>

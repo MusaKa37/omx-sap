@@ -41,6 +41,7 @@ export const MENU = [
   { grup: "Ana veri", ogeler: [
     { id: "cariler",      ad: "Cari",             ikon: "◉", modul: "cari" },
     { id: "malzeme",      ad: "Malzeme",          ikon: "◇", modul: "malzeme" },
+    { id: "parca",        ad: "Parça Arama",      ikon: "⌕", modul: "malzeme" },
   ]},
   { grup: "Finans", ogeler: [
     { id: "muhasebe",     ad: "Muhasebe",         ikon: "₺", modul: "muhasebe" },

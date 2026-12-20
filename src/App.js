@@ -12,6 +12,7 @@ import Projeler     from "./modules/Projeler";
 import TeknikBilgi  from "./modules/TeknikBilgi";
 import Cariler      from "./modules/Cariler";
 import Malzeme      from "./modules/Malzeme";
+import ParcaArama   from "./modules/ParcaArama";
 import Muhasebe     from "./modules/Muhasebe";
 import MaliTablo    from "./modules/MaliTablo";
 import Ayarlar      from "./modules/Ayarlar";
@@ -26,6 +27,7 @@ const MODULLER = {
   bilgi:        TeknikBilgi,
   cariler:      Cariler,
   malzeme:      Malzeme,
+  parca:        ParcaArama,
   muhasebe:     Muhasebe,
   malitablo:    MaliTablo,
   ayarlar:      Ayarlar,

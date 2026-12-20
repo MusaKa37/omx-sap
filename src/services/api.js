@@ -152,6 +152,26 @@ export const api = {
   },
 };
 
+// ── Edge Function çağrısı (ör. parca-ara) ─────────────────────────────────
+// Bulunamazsa (fonksiyon kurulmamış) hata.kod = "kurulu_degil".
+export async function edgeFn(ad, body, retry = true) {
+  if (!SB_URL) throw new Error("Supabase bağlantısı tanımlı değil.");
+  let res;
+  try {
+    res = await fetch(`${SB_URL}/functions/v1/${ad}`, {
+      method: "POST", headers: headers(getSession()?.access_token), body: JSON.stringify(body || {}),
+    });
+  } catch {
+    const e = new Error("Fonksiyona ulaşılamadı (kurulu olmayabilir)."); e.kod = "kurulu_degil"; throw e;
+  }
+  if (res.status === 401 && retry && await refreshSession()) return edgeFn(ad, body, false);
+  const text = await res.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = { error: text }; }
+  if (res.status === 404) { const e = new Error("Fonksiyon kurulu değil."); e.kod = "kurulu_degil"; throw e; }
+  if (!res.ok) { const e = new Error(data?.error || data?.message || `İstek başarısız (${res.status})`); e.kod = data?.kod; throw e; }
+  return data;
+}
+
 // ── Kimlik doğrulama ────────────────────────────────────────────────────────
 export async function signIn(email, password) {
   const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {

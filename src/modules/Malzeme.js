@@ -40,7 +40,7 @@ const BOS = {
   raf_kodu: "", aktif: true, kilif: "", datasheet_url: "", yasam_dongusu: "aktif", stok_miktar: "",
 };
 
-export default function Malzeme({ yetkiVar, goster }) {
+export default function Malzeme({ yetkiVar, goster, param }) {
   const [liste, setListe] = useState([]);
   const [kategoriler, setKat] = useState([]);
   const [stoklar, setStok] = useState({});
@@ -89,6 +89,8 @@ export default function Malzeme({ yetkiVar, goster }) {
   }, [goster]);
 
   useEffect(() => { yukle(); }, [yukle]);
+  // Parça Arama sayfasından "kart aç" ile gelindiyse formu doldurup aç
+  useEffect(() => { if (param?.yeni) setForm({ ...BOS, ...param.yeni }); }, [param]);
 
   const katAgac = useMemo(() => {
     const ust = kategoriler.filter(k => !k.ust_id);
