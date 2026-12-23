@@ -37,7 +37,7 @@ function etki(t) {
   return { alacak: 0, borc: 0 };
 }
 
-export default function Muhasebe({ profil, yetkiVar, goster }) {
+export default function Muhasebe({ profil, yetkiVar, goster, git }) {
   const [islemler, setIslemler] = useState([]);
   const [firmalar, setFirmalar] = useState([]);
   const [projeler, setProjeler] = useState([]);
@@ -224,6 +224,12 @@ export default function Muhasebe({ profil, yetkiVar, goster }) {
     } catch (e) { goster(e.message, "hata"); setSil(null); }
   }
 
+  // Kasa'dan gelen gider burada düzenlenmez: tek kaynak Kasa sayfası
+  function kasayaGit() {
+    goster("Bu gider Kasa'dan geldi; düzenlemek için Kasa sayfasını kullan.", "bilgi");
+    git?.("kasa");
+  }
+
   function islemAc(firmaId) {
     setForm({ ...BOS, company_id: firmaId || "", tarih: bugun() });
   }
@@ -273,7 +279,7 @@ export default function Muhasebe({ profil, yetkiVar, goster }) {
               fTip === "fatura" ? t.tip === "fatura"
               : fTip === "odeme" ? ["odeme", "tahsilat"].includes(t.tip) : true)}
             firmaGoster={false} yuk={yuk}
-            onSatirTikla={duzenleyebilir ? t => setForm({ ...BOS, ...t,
+            onSatirTikla={duzenleyebilir ? t => t.kaynak === "kasa" ? kasayaGit() : setForm({ ...BOS, ...t,
               company_id: t.company_id || "", project_id: t.project_id || "",
               tutar: sayiMetni(t.tutar), kur: sayiMetni(t.kur), masraf: sayiMetni(t.masraf),
               dosya: null }) : undefined} />
@@ -347,7 +353,7 @@ export default function Muhasebe({ profil, yetkiVar, goster }) {
           ]} />
       ) : (
         <IslemTablosu veri={gorunenIslemler} firmaGoster yuk={yuk}
-          onSatirTikla={t => { const c = firmalar.find(x => x.id === t.company_id); if (c) setSecili(c); }}
+          onSatirTikla={t => { if (t.kaynak === "kasa") return kasayaGit(); const c = firmalar.find(x => x.id === t.company_id); if (c) setSecili(c); }}
           ipucu="Bu listede kayıt değiştirilmez; düzenlemek için firmaya girin." />
       )}
 
@@ -457,8 +463,11 @@ function IslemTablosu({ veri, firmaGoster, yuk, onSatirTikla, ipucu }) {
           { anahtar: "tip", baslik: "Tip", genislik: 110,
             render: r => {
               const fatura = r.tip === "fatura";
-              return <Rozet renk={fatura ? T.renk.marka : T.renk.basari}
-                zemin={fatura ? T.renk.markaAcik : T.renk.basariAcik}>{TIP_AD[r.tip] || r.tip}</Rozet>;
+              return <span style={{ display: "inline-flex", gap: 4, flexWrap: "wrap" }}>
+                <Rozet renk={fatura ? T.renk.marka : T.renk.basari}
+                  zemin={fatura ? T.renk.markaAcik : T.renk.basariAcik}>{TIP_AD[r.tip] || r.tip}</Rozet>
+                {r.kaynak === "kasa" && <Rozet renk={T.renk.bakir} zemin={T.renk.bakirAcik}>Kasa</Rozet>}
+              </span>;
             }},
           { anahtar: "yon", baslik: "Yön", genislik: 90,
             render: r => <span style={{ fontSize: 12.5, color: T.renk.metinSoluk }}>

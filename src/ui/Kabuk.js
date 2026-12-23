@@ -44,6 +44,7 @@ export const MENU = [
     { id: "parca",        ad: "Parça Arama",      ikon: "⌕", modul: "malzeme" },
   ]},
   { grup: "Finans", ogeler: [
+    { id: "kasa",         ad: "Kasa",             ikon: "▣", modul: "muhasebe" },
     { id: "muhasebe",     ad: "Muhasebe",         ikon: "₺", modul: "muhasebe" },
     { id: "malitablo",    ad: "Mali Tablo",       ikon: "▥", modul: "muhasebe" },
   ]},
@@ -58,6 +59,8 @@ const EYLEMLER = [
   { id: "e-aday",   ad: "Yeni potansiyel müşteri",    ikon: "＋", sayfa: "musteriler",   param: { yeniAday: true }, modul: ["crm", "ekle"] },
   { id: "e-proje",  ad: "Yeni proje aç",              ikon: "＋", sayfa: "projeler",     param: { yeni: {} }, modul: ["proje", "ekle"] },
   { id: "e-bilgi",  ad: "Teknik not yaz",             ikon: "＋", sayfa: "bilgi",        param: { yeni: true }, modul: ["bilgi", "ekle"] },
+  { id: "e-gider",  ad: "Kasadan gider düş",          ikon: "−", sayfa: "kasa",         param: { yon: "cikis" }, modul: ["muhasebe", "ekle"] },
+  { id: "e-kasa",   ad: "Kasaya para ekle",           ikon: "＋", sayfa: "kasa",         param: { yon: "giris" }, modul: ["muhasebe", "ekle"] },
 ];
 
 const kucuk = s => (s || "").toLocaleLowerCase("tr-TR");
